@@ -71,8 +71,6 @@ h3 { font-size: 1.125rem; line-height: 1.35; font-weight: 700; color: var(--head
   font: 700 1.17rem/1 var(--sans); text-decoration: none; cursor: pointer; transition: background-color .18s, border-color .18s, color .18s; }
 .btn-red { background: var(--red); color: #fff; }
 .btn-red:hover { background: var(--red-dark); }
-.btn-line { background: transparent; color: #fff; border-color: rgba(255,255,255,.38); font-weight: 600; }
-.btn-line:hover { border-color: #fff; }
 
 /* ---------- header ---------- */
 .top { position: sticky; top: 0; z-index: 50; background: var(--navy-deep); color: #fff; --focus: #fff; }
@@ -106,7 +104,7 @@ h1 { font-size: clamp(2.9rem, min(6.2vw, 8.9svh), 6rem); line-height: 1; max-wid
 .modes button { background: none; border: 0; color: #B9C9E3; font: 600 .98rem/1 var(--sans); padding: 13px 14px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
 .modes button:hover { color: #fff; }
 .modes button[aria-pressed="true"] { background: #fff; color: var(--navy); }
-.mode-say { font-size: .95rem; line-height: 1.45; color: #C6D4EA; min-height: 2.9em; display: flex; align-items: center; max-width: 64ch; }
+.mode-say { font-size: 1rem; line-height: 1.45; color: #C6D4EA; min-height: 2.9em; display: flex; align-items: center; max-width: 64ch; }
 .play { background: none; border: 1.5px solid rgba(255,255,255,.3); color: #fff; border-radius: 6px; font: 600 .9rem/1 var(--sans); min-width: 74px; padding: 11px 14px; cursor: pointer; }
 .play:hover { border-color: #fff; }
 .trace { position: relative; height: 116px; border-top: 1px solid rgba(255,255,255,.08); }
@@ -115,58 +113,58 @@ h1 { font-size: clamp(2.9rem, min(6.2vw, 8.9svh), 6rem); line-height: 1; max-wid
 .trace:focus-within { outline: 2px solid #fff; outline-offset: -3px; }
 .sim { color: #9DB1D1; font-size: .84rem; padding-block: 7px 10px; }
 
+/* ---------- section heads ---------- */
+.bar-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 22px 48px; margin-bottom: clamp(32px, 4vw, 56px); }
+.hint { color: var(--muted); font-weight: 500; padding-bottom: 8px; }
+h2.wide { max-width: 22ch; margin-bottom: clamp(36px, 4.4vw, 60px); }
+
 /* ---------- who we are ---------- */
-.abstract { font-size: clamp(1.45rem, 2.75vw, 2.3rem); line-height: 1.42; font-weight: 500; color: var(--navy); letter-spacing: -.014em; max-width: 31em; text-wrap: pretty; }
-.halves { display: grid; grid-template-columns: 1fr 210px 1fr; gap: clamp(20px, 3.5vw, 52px); align-items: start; margin-top: clamp(64px, 8vw, 116px); }
-.halves > div { border-top: 3px solid var(--red); padding-top: 20px; margin-top: 62px; }
-.halves > div:last-child { border-color: var(--red-dark); }
-.halves h3 { font-size: 1.3rem; }
-.halves p { margin-top: 8px; max-width: 40ch; }
+.halves { display: grid; grid-template-columns: 1fr clamp(240px, 33vw, 440px) 1fr; gap: clamp(16px, 3vw, 48px); align-items: center; }
+.halves > div:first-child { text-align: right; }
+.halves p { font-size: 1.1rem; color: var(--muted); }
+.halves .big { font: 700 clamp(1.9rem, 3.9vw, 3.4rem)/1.1 var(--serif); color: var(--navy); letter-spacing: -.012em; margin-bottom: 10px; }
 .halves .mark { width: 100%; }
 
 /* ---------- approach ---------- */
-.compare { width: 100%; border-collapse: collapse; text-align: left; }
-.compare th, .compare td { vertical-align: top; padding: 26px 32px 28px; }
-.compare thead th { font-size: 1.05rem; font-weight: 700; padding-block: 20px; color: var(--muted); }
-.compare tbody th { width: 19%; padding-left: 0; font-weight: 700; color: var(--navy); }
-.compare td:nth-child(2) { width: 36%; color: var(--muted); }
-.compare tr > :nth-child(3) { background: var(--navy); color: #DCE7F7; padding-inline: 38px; }
-.compare thead tr > :nth-child(3) { color: #fff; border-radius: 10px 10px 0 0; padding-top: 28px; font-size: 1.25rem; }
-.compare tbody tr:last-child > :nth-child(3) { border-radius: 0 0 10px 10px; padding-bottom: 38px; }
-.compare tbody tr > * { border-top: 1px solid var(--line); }
-.compare tbody tr > :nth-child(3) { border-top-color: rgba(255,255,255,.16); }
+.switch { display: inline-flex; border: 1.5px solid var(--navy); border-radius: 9px; padding: 4px; background: #fff; }
+.switch button { font: 600 1rem/1 var(--sans); color: var(--navy); background: none; border: 0; border-radius: 6px; padding: 14px 18px; cursor: pointer; }
+.switch button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+.flow { width: 100%; height: auto; overflow: visible; }
+.flow text { font-family: var(--sans); }
 
 /* ---------- program chart ---------- */
-.gantt { --name: minmax(260px, 34%); position: relative; }
-.g-head, .g-row { display: grid; grid-template-columns: var(--name) 1fr; column-gap: 36px; }
-.g-phases { position: relative; height: 46px; font-size: .92rem; font-weight: 600; color: var(--navy); }
+.gantt { --name: minmax(230px, 25%); }
+.g-head, .g-row summary { display: grid; grid-template-columns: var(--name) 1fr; column-gap: 32px; }
+.g-phases { position: relative; height: 44px; font-size: .95rem; font-weight: 600; color: var(--navy); }
 .g-phases span { position: absolute; bottom: 12px; }
 .g-row { border-top: 1px solid var(--line); }
-.g-row.last { border-bottom: 1px solid var(--line); }
-.g-name { padding-block: 17px 18px; }
-.g-name p { font-size: .95rem; line-height: 1.5; color: var(--muted); margin-top: 3px; }
+.g-row:last-child { border-bottom: 1px solid var(--line); }
+.g-row summary { list-style: none; cursor: pointer; min-height: 60px; align-items: stretch; }
+.g-row summary::-webkit-details-marker { display: none; }
+.g-name { display: flex; align-items: center; font-weight: 700; color: var(--navy); font-size: 1.06rem; line-height: 1.3; }
 .g-track { position: relative; background:
   linear-gradient(var(--line),var(--line)) 16% 0/1px 100% no-repeat, linear-gradient(var(--line),var(--line)) 32% 0/1px 100% no-repeat,
   linear-gradient(var(--line),var(--line)) 80% 0/1px 100% no-repeat; }
 .g-track::after { content: ""; position: absolute; left: 92%; top: 0; bottom: 0; width: 2px; background: var(--navy); }
-.g-bar { position: absolute; z-index: 1; left: calc(var(--a) * 1%); width: calc((var(--b) - var(--a)) * 1%); top: 50%; height: 14px; margin-top: -7px; border-radius: 3px; background: #9DB4D6; }
-.g-row.senior .g-bar { background: var(--red); height: 26px; margin-top: -13px; }
-.gantt + .note { margin-top: 24px; }
+.g-bar { position: absolute; z-index: 1; left: calc(var(--a) * 1%); width: calc((var(--b) - var(--a)) * 1%); top: 50%; height: 26px; margin-top: -13px; border-radius: 4px; background: #9DB4D6; transition: background-color .18s; }
+.g-row summary:hover .g-bar, .g-row[open] .g-bar { background: var(--navy); }
+.g-row.senior .g-bar, .g-row.senior summary:hover .g-bar, .g-row.senior[open] .g-bar { background: var(--red); }
+.g-row p { margin-left: calc(25% + 32px); padding: 2px 0 22px; max-width: 58ch; }
+.gantt + .note { margin-top: 20px; }
 
 /* ---------- adjudication ---------- */
-.dots { width: 100%; }
-.dots-cap { margin-top: 26px; }
-.dots-cap b { color: var(--red-dark); font-weight: 700; }
-.paths { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 88px); margin-top: clamp(64px, 8vw, 112px); }
-.paths svg { width: 100%; height: auto; margin-top: 20px; overflow: visible; }
-.paths p { margin-top: 14px; max-width: 48ch; }
-.boards p { margin-top: 8px; max-width: 58ch; }
-.steps { counter-reset: s; display: grid; grid-template-columns: repeat(5, 1fr); margin-top: clamp(56px, 7vw, 96px); border-top: 3px solid var(--navy); }
-.steps li { counter-increment: s; padding: 22px 22px 0 0; position: relative; }
-.steps li::before { content: counter(s); font: 700 1rem/1 var(--mono); color: var(--navy); display: block; margin-bottom: 12px; }
-.steps li::after { content: ""; position: absolute; top: -9px; left: 0; width: 15px; height: 15px; border-radius: 50%; background: var(--bg); border: 3px solid var(--navy); }
-.steps li:last-child::after { background: var(--red); border-color: var(--red); }
-.steps p { font-size: .95rem; line-height: 1.5; color: var(--muted); margin-top: 5px; }
+.beads { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 80px); align-items: center; }
+.beads canvas { width: 100%; aspect-ratio: 1.08; }
+.beads h2 { max-width: 12ch; }
+.trials { margin: 30px 0 16px; border-top: 1px solid var(--rule); }
+.trials button { width: 100%; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; background: none; border: 0; border-bottom: 1px solid var(--rule); color: #C6D4EA; font: 500 1.02rem/1.3 var(--sans); text-align: left; padding: 11px 0; cursor: pointer; }
+.trials b { font: 700 1.1rem/1 var(--mono); color: #fff; }
+.trials button:hover, .trials button[aria-pressed="true"] { color: #fff; }
+.trials button[aria-pressed="true"] { box-shadow: inset 0 -2px 0 var(--red); }
+.boards-h { margin-top: clamp(64px, 7vw, 104px); font-size: 1.3rem; }
+.boards { display: grid; grid-template-columns: repeat(7, 1fr); gap: 30px 12px; margin-top: 30px; }
+.boards li { text-align: center; font-size: .9rem; font-weight: 500; color: #C6D4EA; }
+.boards svg { width: 72px; margin: 0 auto 10px; }
 
 /* ---------- 35 days ---------- */
 .narrow-only { display: none; }
@@ -189,8 +187,6 @@ h1 { font-size: clamp(2.9rem, min(6.2vw, 8.9svh), 6rem); line-height: 1; max-wid
 .d-reveal { position: absolute; inset: 40px 0 46px; pointer-events: none; }
 .d-reveal::before { content: ""; position: absolute; top: 0; bottom: 0; right: -2px; width: 0; background: var(--pale); }
 .d-reveal::after { content: ""; position: absolute; top: -8px; bottom: -8px; width: 3px; right: 0; background: var(--red); opacity: 0; }
-.days-notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px clamp(28px, 4vw, 60px); margin-top: clamp(40px, 5vw, 68px); }
-.days-notes p { margin-top: 6px; }
 @media (prefers-reduced-motion: no-preference) {
   .days.wait .d-reveal::before { width: calc(100% + 2px); }
   .days.run .d-reveal::before { animation: cover 3.4s both; }
@@ -218,30 +214,34 @@ h1 { font-size: clamp(2.9rem, min(6.2vw, 8.9svh), 6rem); line-height: 1; max-wid
 .reads li { padding: 14px 0 4px; color: var(--muted); font-size: .95rem; }
 .reads b { display: block; font: 700 clamp(1.7rem, 3vw, 2.4rem)/1.25 var(--mono); color: #fff; font-variant-numeric: tabular-nums; }
 .reads li.live b { color: #9DB1D1; }
-.verdict { margin-top: 18px; min-height: 5.2em; }
+.verdict { margin-top: 18px; min-height: 3.4em; }
 .verdict strong { color: #fff; }
-.read .btn { margin-top: 12px; }
+.read .btn { margin-top: 26px; }
 .no-gl .read-tool { display: none; }
-.lab { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(10px, 1.6vw, 22px); margin-top: clamp(72px, 9vw, 128px); }
-.lab img { width: 100%; aspect-ratio: 1.17; object-fit: cover; }
-.lab figcaption { border-top: 1px solid var(--rule); padding-top: 14px; }
-.lab strong { display: block; color: #fff; font-weight: 700; }
-.lab-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px clamp(28px, 4vw, 60px); margin-top: clamp(44px, 5vw, 72px); }
-.lab-facts p { margin-top: 8px; }
+.lab-h { margin-top: clamp(64px, 7vw, 104px); font-size: 1.3rem; }
+.lab-sec { padding-bottom: 0; }
+.lab { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; margin-top: 28px; }
+.lab figure { position: relative; overflow: hidden; }
+.lab img { width: 100%; aspect-ratio: .86; object-fit: cover; transform: scale(1.12); }
+.lab figure::after { content: ""; position: absolute; inset: 62% 0 0; background: linear-gradient(transparent, rgba(5,26,61,.88)); }
+.lab figcaption { z-index: 1; position: absolute; left: 20px; bottom: 18px; color: #fff; font-weight: 700; font-size: 1.1rem; }
 
 /* ---------- experience ---------- */
-.case { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px clamp(40px, 7vw, 110px); align-items: end; }
-.case .lede { margin-top: 24px; }
-.case dl { display: grid; }
-.case dl div { display: grid; grid-template-columns: 5.4ch 1fr; font-size: 1.0625rem; align-items: baseline; gap: 22px; border-top: 1px solid var(--rule); padding: 15px 0; }
-.case dt { order: 2; } .case dd { order: 1; font: 700 2rem/1 var(--mono); color: var(--navy); letter-spacing: -.03em; }
-.mile { display: grid; grid-template-columns: repeat(6, 1fr); margin-top: clamp(44px, 5vw, 72px); border-top: 3px solid var(--navy); }
-.mile li { position: relative; padding: 18px 14px 0 0; font-weight: 600; color: var(--navy); line-height: 1.35; font-size: .98rem; }
-.mile li::before { content: ""; position: absolute; top: -9px; left: 0; width: 15px; height: 15px; border-radius: 50%; background: var(--bg); border: 3px solid var(--navy); }
-.mile li:last-child::before { background: var(--red); border-color: var(--red); }
-.folio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px clamp(28px, 4vw, 60px); margin-bottom: clamp(56px, 6vw, 88px); }
-.folio p { margin-top: 8px; }
-.folio p + p { color: var(--muted); font-size: .95rem; line-height: 1.55; }
+.rings { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px clamp(20px, 4vw, 60px); }
+.rings li { text-align: center; font-weight: 600; color: var(--navy); font-size: 1.08rem; line-height: 1.35; }
+.rings div { position: relative; margin-bottom: 18px; }
+.rings svg { width: 100%; transform: rotate(-90deg); }
+.rings circle { fill: none; stroke-width: 9; } .r0 { stroke: var(--line); } .r1 { stroke: var(--red); }
+.rings b { position: absolute; inset: 0; display: grid; place-items: center; font: 700 clamp(1.7rem, 4vw, 3.2rem)/1 var(--mono); letter-spacing: -.04em; }
+.share { display: flex; gap: 3px; height: clamp(190px, 21vw, 280px); }
+.share div { min-width: 0; padding: clamp(16px, 2.2vw, 30px); display: flex; flex-direction: column; justify-content: space-between; color: #fff; background: var(--navy); border-radius: 4px; }
+.share div:nth-child(2) { background: var(--red-dark); } .share div:last-child { background: #9DB4D6; padding: 0; }
+.share b { font: 700 clamp(2.6rem, 7vw, 6rem)/.95 var(--serif); font-variant-numeric: lining-nums; letter-spacing: -.02em; }
+.share span { font-weight: 600; font-size: clamp(.95rem, 1.4vw, 1.15rem); line-height: 1.3; }
+.more { margin-top: 32px; }
+.more > summary, .people summary { cursor: pointer; font-weight: 600; color: var(--navy); width: fit-content; }
+.more > summary { font-size: 1.1rem; padding: 8px 0; }
+.more[open] > summary { margin-bottom: 20px; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
 .filters button { font: 600 .95rem/1 var(--sans); color: var(--navy); background: #fff; border: 1.5px solid var(--line); border-radius: 8px; padding: 13px 16px; cursor: pointer; }
 .filters button:hover { border-color: var(--navy); }
@@ -254,20 +254,21 @@ h1 { font-size: clamp(2.9rem, min(6.2vw, 8.9svh), 6rem); line-height: 1; max-wid
 .jobs tbody tr:last-child > * { border-bottom: 1px solid var(--line); }
 
 /* ---------- people ---------- */
-.people { display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px clamp(18px, 2.4vw, 34px); }
+.people { display: grid; grid-template-columns: 1.42fr 1.42fr 1fr 1fr; gap: 40px clamp(18px, 2.4vw, 34px); align-items: start; }
 .portrait { background: var(--navy); border-radius: 6px; overflow: hidden; aspect-ratio: 4 / 5; margin-bottom: 20px; }
 .portrait img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; filter: saturate(.86); }
 .people h3, .team h3 { font-size: 1.2rem; }
 .role { font-weight: 600; color: var(--navy); }
-.creds { margin-top: 14px; font-size: .95rem; line-height: 1.5; color: var(--muted); display: grid; gap: 8px; }
+.people summary { font-size: .95rem; padding: 8px 0; color: var(--muted); }
+.creds { margin-top: 6px; font-size: .95rem; line-height: 1.5; color: var(--muted); display: grid; gap: 8px; }
 .team { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px clamp(18px, 2.4vw, 34px); border-top: 1px solid var(--rule); margin-top: 48px; padding-top: 26px; }
 .soft { --bg: var(--paper); }
 
 /* ---------- contact ---------- */
 .contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 56px clamp(40px, 8vw, 128px); }
-.contact h2 { max-width: 10ch; }
+.contact h2 { max-width: 10ch; font-size: clamp(2.4rem, 5.6vw, 4.8rem); }
 .contact .lede { margin-top: 24px; }
-.mail { margin-top: 20px; font-weight: 600; } .mail a { color: #fff; text-underline-offset: 4px; }
+.mail { margin-top: 26px; font-weight: 600; font-size: 1.25rem; } .mail a { color: #fff; text-underline-offset: 4px; }
 .meet { margin-top: 48px; border-top: 1px solid var(--rule); padding-top: 22px; max-width: 46ch; }
 .meet p, .meet li { margin-top: 6px; }
 .meet li { display: grid; grid-template-columns: 8.5em 1fr; }
@@ -296,10 +297,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
   .console-row { grid-template-columns: 1fr auto; }
   .mode-say { grid-column: 1 / -1; grid-row: 2; }
   .people, .team { grid-template-columns: repeat(2, 1fr); max-width: 720px; }
-  .steps { grid-template-columns: 1fr; border-top: 0; border-left: 3px solid var(--navy); margin-left: 8px; }
-  .steps li { padding: 0 0 30px 30px; } .steps li:last-child { padding-bottom: 0; }
-  .steps li::before { position: absolute; left: 30px; top: 4px; } .steps h3, .steps p { padding-left: 28px; }
-  .steps li::after { top: 2px; left: -9px; }
+  .boards { grid-template-columns: repeat(5, 1fr); }
 }
 @media (max-width: 1000px) {
   .menu-btn { display: block; }
@@ -320,22 +318,13 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
   .modes { overflow-x: auto; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scrollbar-width: none; grid-column: 1 / -1; }
   .mode-say { grid-column: 1; grid-row: auto; min-height: 4.4em; }
   .trace { height: 112px; }
-  .halves { grid-template-columns: 1fr; } .halves > div { margin-top: 8px; }
-  .halves .mark { width: 128px; order: -1; }
-  .compare, .compare tbody, .compare tr, .compare td, .compare th { display: block; width: auto !important; }
-  .compare thead { display: none; }
-  .compare tbody tr { padding-bottom: 34px; }
-  .compare tbody tr > * { border: 0; padding: 0 !important; }
-  .compare tbody th { font-size: 1.3rem; margin-bottom: 10px; }
-  .compare td::before { content: attr(data-l); display: block; font-weight: 700; margin-bottom: 4px; }
-  .compare tbody tr > :nth-child(3) { padding: 20px 22px 22px !important; margin-top: 16px; border-radius: 10px !important; }
-  .compare tr > :nth-child(3)::before { color: #fff; }
   .g-head { grid-template-columns: 1fr; } .g-head > :first-child, .g-phases .late { display: none; } .g-phases { font-size: .8rem; height: 32px; } .g-phases span { bottom: 8px; }
   .wide-only { display: none; } .narrow-only { display: inline; }
-  .g-row { grid-template-columns: 1fr; }
-  .g-name { padding-bottom: 6px; }
-  .g-track { height: 34px; margin-bottom: 10px; }
-  .paths, .days-notes, .read, .lab-facts, .case, .folio, .contact { grid-template-columns: 1fr; }
+  .g-row summary { grid-template-columns: 1fr; }
+  .g-name { padding-top: 12px; }
+  .g-track { height: 38px; margin: 4px 0 8px; }
+  .g-row p { margin-left: 0; }
+  .read, .beads, .contact { grid-template-columns: 1fr; }
   .days { grid-template-columns: 1fr; }
   .d-names { display: none; }
   .d-plot, .d-names { grid-template-rows: 64px repeat(4, 70px) 46px; }
@@ -343,9 +332,6 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
   .d-row i { top: 46px; }
   .d-top { font-size: .86rem; } .d-top.r[style*="30"] { padding-right: 10px; }
   .d-top.lplv { max-width: 9em; white-space: normal; line-height: 1.2; top: 0; }
-  .lab { grid-template-columns: repeat(2, 1fr); gap: 26px 16px; } .lab figure:first-child { grid-column: 1 / -1; }
-  .mile { grid-template-columns: 1fr; border-top: 0; border-left: 3px solid var(--navy); margin-left: 8px; }
-  .mile li { padding: 0 0 22px 24px; } .mile li:last-child { padding-bottom: 0; } .mile li::before { top: 3px; left: -9px; }
   .jobs, .jobs tbody, .jobs tr, .jobs td, .jobs tbody th { display: block; width: auto !important; }
   .jobs thead { display: none; }
   .jobs tbody tr { border-top: 1px solid var(--line); padding: 16px 0; } .jobs tr[hidden] { display: none; }
@@ -353,15 +339,22 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 }
 @media (max-width: 420px) { .modes button { padding-inline: 7px !important; } }
 @media (max-width: 380px) { .modes button { padding-inline: 4px !important; } }
+@media (max-width: 760px) {
+  .halves { grid-template-columns: 1fr 1fr; gap: 26px 18px; } .halves .mark { grid-column: 1 / -1; order: -1; width: min(78%, 330px); margin: 0 auto; }
+  .halves > div:first-child { text-align: left; } .halves .big { font-size: 1.5rem; margin-bottom: 6px; } .halves p:not(.big) { font-size: 1rem; line-height: 1.4; }
+  .switch { width: 100%; } .switch button { flex: 1; padding: 14px 8px; font-size: .96rem; }
+  .boards { grid-template-columns: repeat(3, 1fr); } .boards svg { width: 62px; }
+  .rings { grid-template-columns: 1fr 1fr; } .rings b { font-size: 2.2rem; }
+  .lab { grid-template-columns: 1fr 1fr; } .lab figure:first-child { grid-column: 1 / -1; } .lab figure:first-child img { aspect-ratio: 1.25; } .lab img { aspect-ratio: 1; }
+  .lab figcaption { left: 14px; bottom: 12px; font-size: 1rem; }
+  .share { flex-direction: column; height: 460px; } .share div:last-child { min-height: 4px; }
+}
 @media (max-width: 520px) {
   .people { grid-template-columns: 1fr 1fr; gap: 34px 16px; }
-  .people .wide { grid-column: 1 / -1; display: grid; grid-template-columns: 46% 1fr; gap: 0 18px; }
-  .people .wide > div:last-child { display: contents; }
-  .people .wide .portrait { margin: 0; grid-row: 1 / 3; } .people .wide h3 { align-self: end; } .people .wide .creds { grid-column: 1 / -1; margin-top: 18px; }
   form { grid-template-columns: 1fr; }
   .modes { justify-content: space-between; gap: 0; } .modes button { padding: 13px 9px; font-size: .92rem; }
   .g-phases .start { display: none; }
-  .hero-cta .btn { width: 100%; } .hero-cta .btn-line { display: none; }
+  .hero-cta .btn { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 </style>
@@ -397,10 +390,9 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
     <div class="wrap">
       <div class="hero-copy">
         <h1>Driven by Science. Dedicated to <em>Heart</em>.</h1>
-        <p class="lede"><strong>Cardiovascular trials are the only thing we run.</strong> CCS is a full-service, cardiologist-led research organization, working from protocol concept to regulatory submission.</p>
+        <p class="lede"><strong>Cardiovascular trials are the only thing we run.</strong></p>
         <div class="hero-cta">
           <a class="btn btn-red" href="#contact">Discuss your trial</a>
-          <a class="btn btn-line" href="#approach">See how we work</a>
         </div>
       </div>
     </div>
@@ -414,151 +406,111 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
         <button type="button" data-m="3" aria-pressed="false">SPECT</button>
         <button type="button" data-m="4" aria-pressed="false">MUGA</button>
       </div>
-      <p class="mode-say" id="modeSay" aria-live="polite">One heart, seen five ways. Our core lab reads all five in-house. In this echo, red is blood entering the ventricles.</p>
+      <p class="mode-say" id="modeSay" aria-live="polite">Echo: red is blood filling the ventricles.</p>
       <button type="button" class="play" id="play">Pause</button>
     </div>
     <div class="trace">
       <canvas id="trace" aria-hidden="true"></canvas>
       <input type="range" id="scrub" min="0" max="1000" value="0" step="5" aria-label="Move through the cardiac cycle" />
     </div>
-    <div class="wrap"><p class="sim">Simulated images, drawn live in your browser. No patient data. Drag the trace to move through the heartbeat.</p></div>
+    <div class="wrap"><p class="sim">Simulated heart, no patient data. Drag the trace.</p></div>
   </div>
 </section>
 
 <!-- ===================== WHO WE ARE ===================== -->
-<section class="section" aria-labelledby="who">
-  <div class="wrap">
-    <h2 class="sr" id="who">Who we are</h2>
-    <p class="abstract">CCS was founded in Boston in 1997 by two Tufts Medical Center cardiologists, Dr. Marvin Konstam and Dr. James Udelson. We run drug, device, biologic, and combination programs, from Phase 1 through Phase 4. In the last 20 years that has included more than 45 heart failure trials.</p>
-    <div class="halves">
-      <div>
-        <h3>Half commercial CRO</h3>
-        <p>Scale and commercial discipline, without a university bureaucracy to work through.</p>
-      </div>
-      <svg class="mark" viewBox="0 0 40 40" role="img" aria-label="CCS mark: two halves forming one heart"><path d="M 20 34 L 4 18 Q 1 11 7 6 Q 14 2 20 10 L 20 34 Z" fill="#E63946"/><path d="M 20 34 L 36 18 Q 39 11 33 6 Q 26 2 20 10 L 20 34 Z" fill="#C42A37"/></svg>
-      <div>
-        <h3>Half academic research organization</h3>
-        <p>Thought leaders who are principals in the company, and the investigator networks they bring with them.</p>
-      </div>
-    </div>
+<section class="section who" aria-labelledby="who">
+  <h2 class="sr" id="who">Who we are</h2>
+  <div class="wrap halves">
+    <div><p class="big">Half CRO</p><p>Scale and commercial discipline</p></div>
+    <svg class="mark" viewBox="0 0 40 40" role="img" aria-label="CCS mark: two halves forming one heart"><path d="M 20 34 L 4 18 Q 1 11 7 6 Q 14 2 20 10 L 20 34 Z" fill="#E63946"/><path d="M 20 34 L 36 18 Q 39 11 33 6 Q 26 2 20 10 L 20 34 Z" fill="#C42A37"/></svg>
+    <div><p class="big">Half academic</p><p>Thought leaders as principals</p></div>
   </div>
 </section>
 
 <!-- ===================== APPROACH ===================== -->
-<section class="section soft" id="approach">
+<section class="section pale" id="approach">
   <div class="wrap">
-    <div class="head">
-      <h2>The people who propose the work also <em>do</em> it</h2>
-      <p class="lede">Many trials are split between a CRO, an adjudication vendor, an imaging lab, and a statistics group. At CCS, one team does all four jobs.</p>
+    <div class="bar-head">
+      <h2>One team does the <em>whole</em> trial</h2>
+      <div class="switch" id="flowSwitch" role="group" aria-label="Compare two ways to run a trial">
+        <button type="button" data-t="0" aria-pressed="false">Split by vendor</button>
+        <button type="button" data-t="1" aria-pressed="true">At CCS</button>
+      </div>
     </div>
-    <table class="compare">
-      <thead><tr><td></td><th scope="col">What often happens</th><th scope="col">What happens at CCS</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Your team</th>
-          <td data-l="What often happens">Senior scientists present the bid, then a junior team takes over after kickoff.</td>
-          <td data-l="What happens at CCS">Dr. Konstam, Dr. Udelson, and senior cardiology staff stay with the protocol from concept through database lock, and they make the decisions.</td></tr>
-        <tr><th scope="row">Project management</th>
-          <td data-l="What often happens">A junior project manager carries messages between you, the sites, and the statisticians.</td>
-          <td data-l="What happens at CCS">Directors review every milestone, and you talk to them directly.</td></tr>
-        <tr><th scope="row">Statistics</th>
-          <td data-l="What often happens">Statisticians join late, when the design can no longer change.</td>
-          <td data-l="What happens at CCS">We work on the design, write the SAP, and program the analysis. The SAP is locked before database lock.</td></tr>
-        <tr><th scope="row">Endpoints</th>
-          <td data-l="What often happens">Adjudication goes to an outside CEC vendor.</td>
-          <td data-l="What happens at CCS">CCS cardiologists adjudicate in-house, blinded to treatment. Each event stays with one team from CRF to database.</td></tr>
-        <tr><th scope="row">Imaging</th>
-          <td data-l="What often happens">Images are sent to a separate core lab.</td>
-          <td data-l="What happens at CCS">Echo, PET, hemodynamics, SPECT, and MUGA are read in our own core lab. We do not subcontract the reads.</td></tr>
-      </tbody>
-    </table>
+    <svg class="flow" id="flow" role="img" aria-label="Trial conduct, endpoints, images, and statistics. Split between vendors, the work passes through a CRO, a CEC vendor, an imaging lab, and a statistics group. At CCS, one line runs straight through all four."></svg>
   </div>
 </section>
 
 <!-- ===================== SERVICES ===================== -->
 <section class="section" id="services">
   <div class="wrap">
-    <div class="head">
-      <h2>Full service, one accountable <em>team</em></h2>
-      <p class="lede">Eight service areas, placed where they fall in the life of a trial. You can use all of them, or one on its own.</p>
+    <div class="bar-head">
+      <h2>Full service, concept to <em>topline</em></h2>
+      <p class="hint">Tap a bar for detail</p>
     </div>
     <div class="gantt">
       <div class="g-head"><div></div><div class="g-phases" aria-hidden="true"><span style="left:0">Concept</span><span class="start" style="left:16.6%">Start-up</span><span style="left:32.6%">Conduct</span><span style="right:9.2%">Lock</span><span class="late" style="right:0">Topline</span></div></div>
-      <div class="g-row senior"><div class="g-name"><h3>Senior cardiologists</h3><p>Dr. Konstam, Dr. Udelson, and senior staff, on every protocol.</p></div><div class="g-track"><i class="g-bar" style="--a:0;--b:92"></i></div></div>
-      <div class="g-row"><div class="g-name"><h3>Clinical development strategy</h3><p>A roadmap built around the regulatory path, with FDA and global submissions.</p></div><div class="g-track"><i class="g-bar" style="--a:0;--b:18"></i></div></div>
-      <div class="g-row"><div class="g-name"><h3>Medical advice and trial design</h3><p>Protocols designed by cardiologists who have chaired steering committees and sat on FDA advisory panels.</p></div><div class="g-track"><i class="g-bar" style="--a:6;--b:32"></i></div></div>
-      <div class="g-row"><div class="g-name"><h3>Statistics and programming</h3><p>Sample size, adaptive and Bayesian design, SAP, randomization, and analysis. Separate blinded and unblinded teams, with independent double programming.</p></div><div class="g-track"><i class="g-bar" style="--a:6;--b:100"></i></div></div>
-      <div class="g-row"><div class="g-name"><h3>Data management</h3><p>We design the eCRFs and edit checks, code the data, and reconcile labs, PK, ECG, and SAEs. The EDC is our partner's or yours.</p></div><div class="g-track"><i class="g-bar" style="--a:18;--b:92"></i></div></div>
-      <div class="g-row"><div class="g-name"><h3>Clinical operations</h3><p>Sites chosen from more than 2,500 cardiovascular research sites. Our senior CRAs average 15 years in monitoring, nine of them in cardiovascular.</p></div><div class="g-track"><i class="g-bar" style="--a:22;--b:88"></i></div></div>
-      <div class="g-row"><div class="g-name"><h3>Core laboratory</h3><p>Echo, PET, hemodynamics, SPECT, and MUGA, from imaging charter to locked results.</p></div><div class="g-track"><i class="g-bar" style="--a:32;--b:86"></i></div></div>
-      <div class="g-row"><div class="g-name"><h3>Safety and pharmacovigilance</h3><p>One dedicated safety team, with 24/7 medical coverage, expedited reporting, medical monitoring, and DSURs.</p></div><div class="g-track"><i class="g-bar" style="--a:32;--b:92"></i></div></div>
-      <div class="g-row last"><div class="g-name"><h3>Committee management</h3><p>DSMB, CEC, and steering committees, set up, scheduled, and supported through the study.</p></div><div class="g-track"><i class="g-bar" style="--a:22;--b:92"></i></div></div>
+      <details class="g-row senior" name="svc"><summary><span class="g-name">Senior cardiologists</span><span class="g-track"><i class="g-bar" style="--a:0;--b:92"></i></span></summary><p>Dr. Konstam, Dr. Udelson, and senior cardiology staff work on every protocol.</p></details>
+      <details class="g-row " name="svc"><summary><span class="g-name">Development strategy</span><span class="g-track"><i class="g-bar" style="--a:0;--b:18"></i></span></summary><p>A roadmap built around the regulatory path, with FDA and global submissions.</p></details>
+      <details class="g-row " name="svc"><summary><span class="g-name">Trial design</span><span class="g-track"><i class="g-bar" style="--a:6;--b:32"></i></span></summary><p>Protocols designed by cardiologists who have chaired steering committees and sat on FDA advisory panels.</p></details>
+      <details class="g-row " name="svc"><summary><span class="g-name">Statistics and programming</span><span class="g-track"><i class="g-bar" style="--a:6;--b:100"></i></span></summary><p>Sample size, adaptive and Bayesian design, SAP, randomization, and analysis, with separate blinded and unblinded teams.</p></details>
+      <details class="g-row " name="svc"><summary><span class="g-name">Data management</span><span class="g-track"><i class="g-bar" style="--a:18;--b:92"></i></span></summary><p>eCRF and edit check design, medical coding, and reconciliation of labs, PK, ECG, and SAEs. The EDC is our partner's or yours.</p></details>
+      <details class="g-row " name="svc"><summary><span class="g-name">Clinical operations</span><span class="g-track"><i class="g-bar" style="--a:22;--b:88"></i></span></summary><p>Sites chosen from more than 2,500 cardiovascular research sites. Senior CRAs average 15 years in monitoring.</p></details>
+      <details class="g-row " name="svc"><summary><span class="g-name">Core laboratory</span><span class="g-track"><i class="g-bar" style="--a:32;--b:86"></i></span></summary><p>Echo, PET, hemodynamics, SPECT, and MUGA, from imaging charter to locked results.</p></details>
+      <details class="g-row " name="svc"><summary><span class="g-name">Safety</span><span class="g-track"><i class="g-bar" style="--a:32;--b:92"></i></span></summary><p>Case management, medical monitoring, expedited reporting, and DSURs, with 24/7 medical coverage.</p></details>
+      <details class="g-row " name="svc"><summary><span class="g-name">Committees</span><span class="g-track"><i class="g-bar" style="--a:22;--b:92"></i></span></summary><p>DSMB, CEC, and steering committees: charter, membership, data packages, meetings, and minutes.</p></details>
     </div>
-    <p class="note">Illustrative program. Timing depends on your protocol. Studies run under a risk-based quality program aligned to ICH E6(R3).</p>
+    <p class="note">Illustrative. Timing depends on your protocol.</p>
   </div>
 </section>
 
 <!-- ===================== ADJUDICATION ===================== -->
-<section class="section soft" id="adjudication">
+<section class="section dark" id="adjudication">
   <div class="wrap">
-    <div class="head">
-      <h2>Every dot is an endpoint we adjudicated</h2>
-      <p class="lede">CCS cardiologists have adjudicated more than 9,000 cardiovascular endpoints. The three largest counts are about 5,300 in EVEREST, 1,800 in ECLIPSE, and 850 in WOMEN.</p>
-    </div>
-    <canvas class="dots" id="dots" role="img" aria-label="A field of 9,000 dots, one for each cardiovascular endpoint adjudicated in-house. 300 are red."></canvas>
-    <p class="dots-cap lede">There are 9,000 dots here. <b>The 300 in red</b> stand for two cardiac amyloidosis trials. Counts by trial are approximate.</p>
-
-    <div class="paths">
+    <div class="beads">
+      <canvas id="dots" role="img" aria-label="A heart made of dots, one for each cardiovascular endpoint adjudicated by CCS, grouped by trial"></canvas>
       <div>
-        <h3>At CCS, an event stays with one team</h3>
-        <svg viewBox="0 0 520 216" role="img" aria-label="CRF to CEC review to database, all inside CCS, with no handoffs">
-          <line x1="0" y1="118" x2="520" y2="118" stroke="#9DB1D1" stroke-dasharray="4 6"/>
-          <text x="520" y="146" text-anchor="end" font-size="15" fill="#5D6675">Outside the company</text>
-          <path d="M14 60 H506" stroke="#E63946" stroke-width="4" fill="none"/>
-          <g fill="#E63946"><circle cx="14" cy="60" r="11"/><circle cx="260" cy="60" r="11"/><circle cx="506" cy="60" r="11"/></g>
-          <g font-size="17" font-weight="700" fill="#0A2A5E"><text x="2" y="32">CRF</text><text x="260" y="32" text-anchor="middle">CEC review</text><text x="518" y="32" text-anchor="end">Database</text></g>
-        </svg>
-        <p>The chain of custody runs from CRF to database inside CCS.</p>
-      </div>
-      <div>
-        <h3>With an outside vendor, it leaves and comes back</h3>
-        <svg viewBox="0 0 520 216" role="img" aria-label="CRF to external CEC vendor, back to the CRO, then to the database, with two handoffs">
-          <line x1="0" y1="118" x2="520" y2="118" stroke="#9DB1D1" stroke-dasharray="4 6"/>
-          <text x="520" y="146" text-anchor="end" font-size="15" fill="#5D6675">Outside the company</text>
-          <path d="M14 60 H70 C130 60 130 172 190 172 H226 C286 172 286 60 346 60 H506" stroke="#5D6675" stroke-width="4" fill="none"/>
-          <g fill="#5D6675"><circle cx="14" cy="60" r="11"/><circle cx="208" cy="172" r="11"/><circle cx="352" cy="60" r="11"/><circle cx="506" cy="60" r="11"/></g>
-          <g font-size="17" font-weight="700" fill="#0A2A5E"><text x="2" y="32">CRF</text><text x="208" y="207" text-anchor="middle">CEC vendor</text><text x="352" y="32" text-anchor="middle">CRO</text><text x="518" y="32" text-anchor="end">Database</text></g>
-        </svg>
-        <p>The event changes hands twice before the result reaches the database.</p>
+        <h2>9,000+ endpoints. Each dot is <em>one</em>.</h2>
+        <ul class="trials" id="trials">
+          <li><button type="button" aria-pressed="false" data-i="0"><span>EVEREST</span><b>5,300</b></button></li>
+          <li><button type="button" aria-pressed="false" data-i="1"><span>ECLIPSE</span><b>1,800</b></button></li>
+          <li><button type="button" aria-pressed="false" data-i="2"><span>WOMEN</span><b>850</b></button></li>
+          <li><button type="button" aria-pressed="false" data-i="3"><span>BALANCE</span><b>650</b></button></li>
+          <li><button type="button" aria-pressed="false" data-i="4"><span>VITAL-HF</span><b>360</b></button></li>
+          <li><button type="button" aria-pressed="false" data-i="5"><span>Cardiac amyloidosis, 2 trials</span><b>300</b></button></li>
+          <li><button type="button" aria-pressed="false" data-i="6"><span>King 206</span><b>206</b></button></li>
+          <li><button type="button" aria-pressed="false" data-i="7"><span>King 301 and 302</span><b>200</b></button></li>
+        </ul>
+        <p class="note">Adjudicated in-house. Counts are approximate.</p>
       </div>
     </div>
-
-    <ol class="steps">
-      <li><h3>Event triggered</h3><p>The flagged case is routed for adjudication.</p></li>
-      <li><h3>Package built</h3><p>Source documents are de-identified and treatment is blinded.</p></li>
-      <li><h3>Blinded review</h3><p>At least two cardiologists review it, and a third if they disagree.</p></li>
-      <li><h3>Classified</h3><p>The event is coded to the endpoint definitions, with an audit trail.</p></li>
-      <li><h3>Locked</h3><p>The result goes to biostatistics and is reopened only by amendment.</p></li>
-    </ol>
-
-    <div class="paths boards">
-      <div>
-        <h3>We run the committees too</h3>
-        <p>For DSMBs and clinical events committees, we handle charter and membership, blinded and unblinded data packages, meetings, agendas, and minutes, and recommendations to the sponsor and to the file.</p>
-      </div>
-      <div>
-        <h3>14 DSMBs run by CCS</h3>
-        <p>EVEREST, ECLIPSE, WOMEN, BALANCE, VITAL-HF, King 206, King 301, King 305, CASPER, SECRET-HF, PRESERVE-AMI, BREAK DHF-I, OCCULT-MI, and CIRRUS-HCM.</p>
-      </div>
-    </div>
+    <svg width="0" height="0" class="sr" aria-hidden="true"><symbol id="board" viewBox="0 0 64 64"><circle cx="32" cy="32" r="14" fill="none" stroke="#7F9CCB" stroke-width="2"/><circle cx="32.0" cy="7.0" r="4.2" fill="#E63946"/><circle cx="53.7" cy="19.5" r="4.2" fill="#C6D4EA"/><circle cx="53.7" cy="44.5" r="4.2" fill="#C6D4EA"/><circle cx="32.0" cy="57.0" r="4.2" fill="#C6D4EA"/><circle cx="10.3" cy="44.5" r="4.2" fill="#C6D4EA"/><circle cx="10.3" cy="19.5" r="4.2" fill="#C6D4EA"/></symbol></svg>
+    <h3 class="boards-h">14 data and safety monitoring boards</h3>
+    <ul class="boards">
+      <li><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#board"/></svg>EVEREST</li>
+      <li><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#board"/></svg>ECLIPSE</li>
+      <li><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#board"/></svg>WOMEN</li>
+      <li><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#board"/></svg>BALANCE</li>
+      <li><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#board"/></svg>VITAL-HF</li>
+      <li><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#board"/></svg>King 206</li>
+      <li><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#board"/></svg>King 301</li>
+      <li><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#board"/></svg>King 305</li>
+      <li><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#board"/></svg>CASPER</li>
+      <li><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#board"/></svg>SECRET-HF</li>
+      <li><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#board"/></svg>PRESERVE-AMI</li>
+      <li><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#board"/></svg>BREAK DHF-I</li>
+      <li><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#board"/></svg>OCCULT-MI</li>
+      <li><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#board"/></svg>CIRRUS-HCM</li>
+    </ul>
   </div>
 </section>
 
 <!-- ===================== 35 DAYS ===================== -->
 <section class="section pale" id="timeline">
   <div class="wrap">
-    <div class="head">
-      <h2>Database lock in 30 days, topline <em>planned</em> for day 35</h2>
-      <p class="lede">We locked three databases in 2026, each 30 days after the last patient's last visit. Topline is planned for five days after lock. The chart is to scale.</p>
+    <div class="bar-head">
+      <h2>Lock in 30 days, topline <em>planned</em> for day 35</h2>
+      <p class="hint">Three databases locked in 30 days each in 2026</p>
     </div>
     <div class="days" id="days" role="img" aria-label="Timeline: site monitoring, data management, biostatistics and statistical programming all run from last patient last visit. Database lock is day 30. The final programs run on locked data from day 30, with topline planned for day 35.">
       <div class="d-names"><span></span><span>Site monitoring (CRA)</span><span>Data management</span><span>Biostatistics</span><span>Statistical programming</span><span></span></div>
@@ -574,16 +526,11 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
         <span class="d-ax first" style="--d:0">Day 0</span><span class="d-ax" style="--d:10">10</span><span class="d-ax" style="--d:20">20</span><span class="d-ax" style="--d:30">30</span><span class="d-ax last" style="--d:35">35</span>
       </div>
     </div>
-    <div class="days-notes">
-      <div><h3>Programs are ready before lock</h3><p>We write and check the analysis programs before the database closes, then run them once on the locked data. That final run is in red.</p></div>
-      <div><h3>Critical queries close in 5 to 10 business days</h3><p>That covers the whole loop: we issue the query, the site answers, and we review and close it.</p></div>
-      <div><h3>Statistics are done here</h3><p>A blinded team works on pooled data. A separate unblinded team reports to the DSMB by arm.</p></div>
-    </div>
   </div>
 </section>
 
 <!-- ===================== CORE LAB ===================== -->
-<section class="section dark" id="corelab">
+<section class="section dark lab-sec" id="corelab">
   <div class="wrap">
     <div class="read">
       <div class="read-img" id="readImg">
@@ -595,59 +542,49 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
       <div>
         <div class="read-tool">
           <h2>Read this one yourself</h2>
-          <p class="lede">Measure the length of the left ventricle. Put one marker at the inner tip of the chamber and the other at the middle of the closed mitral valve. Then do it twice more.</p>
+          <p class="lede">Measure the ventricle from its tip to the closed valve, three times.</p>
           <ol class="reads" id="reads"><li class="live"><b>0</b>Read 1, mm</li><li><b>&nbsp;</b>Read 2, mm</li><li><b>&nbsp;</b>Read 3, mm</li></ol>
-          <p class="verdict" id="verdict" aria-live="polite">Each read is a fresh image of the same ventricle.</p>
           <button type="button" class="btn btn-red" id="record">Record read 1</button>
+          <p class="verdict" id="verdict" aria-live="polite"></p>
         </div>
       </div>
     </div>
-
-    <div class="lab">
-      <figure><img src="assets/v2/echo.webp" width="936" height="800" loading="lazy" alt="Simulated echo, four-chamber view" /><figcaption><strong>Echo</strong></figcaption></figure>
-      <figure><img src="assets/v2/hemo.webp" width="936" height="800" loading="lazy" alt="Simulated catheterization of the left ventricle" /><figcaption><strong>Hemodynamics</strong></figcaption></figure>
-      <figure><img src="assets/v2/pet.webp" width="936" height="800" loading="lazy" alt="Simulated PET perfusion image" /><figcaption><strong>PET</strong></figcaption></figure>
-      <figure><img src="assets/v2/spect.webp" width="936" height="800" loading="lazy" alt="Simulated SPECT perfusion image" /><figcaption><strong>SPECT</strong></figcaption></figure>
-      <figure><img src="assets/v2/muga.webp" width="936" height="800" loading="lazy" alt="Simulated MUGA blood pool image" /><figcaption><strong>MUGA</strong></figcaption></figure>
-    </div>
-    <div class="lab-facts">
-      <div><h3>Reading since 1997</h3><p>Dr. Konstam and Dr. Udelson founded the lab at Tufts Medical Center as one of the first hemodynamic core laboratories in the industry. All five modalities are read in-house. The largest single study covered 110 sites and more than 700 patients.</p></div>
-      <div><h3>Who reads</h3><p>Jing Dai, MD, PhD, directs the lab. The readers are academic cardiologists from institutions including Harvard, Penn, and Tufts. You get their CVs in full at bid defense.</p></div>
-      <div><h3>How a study runs</h3><p>We qualify sites and scanners before the first patient. Images are de-identified and quality checked on receipt, then read blind against prespecified criteria. Locked results are transferred with a full audit trail.</p></div>
-    </div>
+    <h3 class="lab-h">Five modalities, read in-house since 1997</h3>
+  </div>
+  <div class="lab">
+    <figure><img src="assets/v2/echo.webp" width="936" height="800" loading="lazy" alt="Simulated echo, four-chamber view" /><figcaption>Echo</figcaption></figure>
+    <figure><img src="assets/v2/hemo.webp" width="936" height="800" loading="lazy" alt="Simulated catheterization of the left ventricle" /><figcaption>Hemodynamics</figcaption></figure>
+    <figure><img src="assets/v2/pet.webp" width="936" height="800" loading="lazy" alt="Simulated PET perfusion image" /><figcaption>PET</figcaption></figure>
+    <figure><img src="assets/v2/spect.webp" width="936" height="800" loading="lazy" alt="Simulated SPECT perfusion image" /><figcaption>SPECT</figcaption></figure>
+    <figure><img src="assets/v2/muga.webp" width="936" height="800" loading="lazy" alt="Simulated MUGA blood pool image" /><figcaption>MUGA</figcaption></figure>
   </div>
 </section>
 
 <!-- ===================== CASE STUDY ===================== -->
 <section class="section" id="case">
   <div class="wrap">
-    <div class="case">
-      <div>
-        <h2>A Phase 2 trial in a rare <em>cardiomyopathy</em>, run through COVID</h2>
-        <p class="lede">This was the first trial in its patient population. It randomized a tightly defined group 1:1, with regulators involved in two regions. Data from several blinded core labs, central biomarkers, and PK all arrived on time.</p>
-      </div>
-      <dl>
-        <div><dt>study completion</dt><dd>90%+</dd></div>
-        <div><dt>source data verification</dt><dd>100%</dd></div>
-        <div><dt>days to database lock, on target</dt><dd>30</dd></div>
-        <div><dt>external data streams reconciled</dt><dd>4</dd></div>
-      </dl>
-    </div>
-    <ol class="mile"><li>Protocol locked</li><li>Enrolled through COVID</li><li>Conducted through Omicron</li><li>Last subject in</li><li>SAP locked</li><li>Database locked</li></ol>
+    <h2 class="wide">A Phase 2 in a rare <em>cardiomyopathy</em>, run through COVID</h2>
+    <ul class="rings">
+      <li><div><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="r0" cx="60" cy="60" r="52"/><circle class="r1" cx="60" cy="60" r="52" stroke-dasharray="294.05 326.73" stroke-dashoffset="0"/></svg><b>90%+</b></div>completed the study</li>
+      <li><div><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="r0" cx="60" cy="60" r="52"/><circle class="r1" cx="60" cy="60" r="52" stroke-dasharray="326.73 0" stroke-dashoffset="0"/></svg><b>100%</b></div>source data verified</li>
+      <li><div><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="r0" cx="60" cy="60" r="52"/><circle class="r1" cx="60" cy="60" r="52" stroke-dasharray="6.891 4" stroke-dashoffset="0"/></svg><b>30</b></div>days to database lock</li>
+      <li><div><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="r0" cx="60" cy="60" r="52"/><circle class="r1" cx="60" cy="60" r="52" stroke-dasharray="72.681 9" stroke-dashoffset="0"/></svg><b>4</b></div>outside data streams</li>
+    </ul>
   </div>
 </section>
 
 <!-- ===================== EXPERIENCE ===================== -->
 <section class="section soft" id="experience">
   <div class="wrap">
-    <div class="head"><h2>Programs we have worked on</h2><p class="lede">Heart failure and cardiomyopathy make up 68% of our portfolio. Ischemic disease, coronary artery disease, and cardiac imaging make up 31%. We have worked in more than ten countries.</p></div>
-    <div class="folio">
-      <div><h3>Heart failure, drug</h3><p>Nine programs, Phase 1 to 4, with more than 6,200 patients. The largest trial enrolled 4,133 patients at 250 sites.</p><p>Vasopressin antagonists, beta-blockers, aldosterone antagonists, subcutaneous diuretics.</p></div>
-      <div><h3>Heart failure, device</h3><p>Seven programs, pivotal to Phase 4. One pivotal trial with an adaptive Bayesian design ran for five years in North America and Europe, including the COVID years.</p><p>Neurostimulation, interatrial shunt, cardiac restraint, fluid management, implantable monitoring.</p></div>
-      <div><h3>Safety</h3><p>One safety team for drug, biologic, and device trials, from single-center Phase 1 to postmarket studies. Expedited reporting is 100% on time, and every case is quality reviewed.</p><p>We can work in your safety database or ours, and we take on safety alone for sponsors and other CROs.</p></div>
+    <h2 class="wide">What we work on</h2>
+    <div class="share" role="img" aria-label="Portfolio: 68% heart failure and cardiomyopathy, 31% ischemic disease, coronary artery disease, and cardiac imaging, 1% other">
+      <div style="flex:68"><b>68%</b><span>Heart failure and cardiomyopathy</span></div>
+      <div style="flex:31"><b>31%</b><span>Ischemic disease, CAD, and imaging</span></div>
+      <div style="flex:1" title="Other, 1%"></div>
     </div>
+    <details class="more"><summary>See 13 engagements</summary>
     <div class="filters" id="filters" role="group" aria-label="Filter engagements by what CCS did">
-      <button type="button" data-f="all" aria-pressed="true">All engagements</button>
+      <button type="button" data-f="all" aria-pressed="true">All</button>
       <button type="button" data-f="full" aria-pressed="false">Full service</button>
       <button type="button" data-f="lab" aria-pressed="false">Core lab</button>
       <button type="button" data-f="cec" aria-pressed="false">CEC and DSMB</button>
@@ -672,25 +609,23 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
         <tr data-t="dev"><th scope="row">Circulatory support</th><td>Post-approval</td><td>Device registry</td></tr>
       </tbody>
     </table>
+    </details>
   </div>
 </section>
 
 <!-- ===================== PEOPLE ===================== -->
 <section class="section" id="people">
   <div class="wrap">
-    <div class="head">
-      <h2>The people you meet first are the people on your trial</h2>
-      <p class="lede">Dr. Konstam and Dr. Udelson founded CCS and still work on every protocol. Each has more than 30 years in clinical research.</p>
-    </div>
+    <h2 class="wide">The people on your trial</h2>
     <div class="people">
-      <article class="wide"><div class="portrait"><img src="assets/konstam.webp" width="690" height="865" loading="lazy" alt="Marvin Konstam" /></div><div><h3>Marvin Konstam, MD</h3><p class="role">Founder, Chief Scientific Officer</p>
-        <ul class="creds"><li>Heart failure and ventricular remodeling</li><li>Chief Physician Executive Emeritus, Cardiovascular Center, Tufts Medical Center</li><li>Professor of Medicine and Radiology, Tufts University School of Medicine</li><li>Past President, Heart Failure Society of America</li><li>Member of multiple FDA advisory panels</li></ul></div></article>
-      <article class="wide"><div class="portrait"><img src="assets/udelson.webp" width="690" height="876" loading="lazy" alt="James Udelson" /></div><div><h3>James Udelson, MD</h3><p class="role">Founder, Chief Medical Officer</p>
-        <ul class="creds"><li>Nuclear cardiology and imaging endpoints</li><li>Chief of Cardiology and Director of Nuclear Cardiology, Tufts Medical Center</li><li>Professor of Medicine and Radiology, Tufts University School of Medicine</li><li>Past President, American Society of Nuclear Cardiology</li><li>Associate Editor, JAMA Cardiology</li><li>Past member, FDA Medical Imaging Drugs Advisory Committee</li></ul></div></article>
-      <article><div class="portrait"><img src="assets/rusch.webp" width="354" height="445" loading="lazy" alt="Lorraine M. Rusch" /></div><h3>Lorraine M. Rusch, PhD</h3><p class="role">CEO and President</p>
-        <ul class="creds"><li>Has led drug development at biopharmaceutical, CRO, and medical device organizations</li><li>Background in clinical pharmacology and translational medicine</li></ul></article>
-      <article><div class="portrait"><img src="assets/patel.webp" width="401" height="507" loading="lazy" alt="Ayan Patel" /></div><h3>Ayan Patel, MD</h3><p class="role">Medical Director</p>
-        <ul class="creds"><li>More than 25 years in core lab research, 15 of them with CCS</li><li>Director, Cardiovascular Imaging and Hemodynamic Laboratory, Tufts</li></ul></article>
+      <article class="lead"><div class="portrait"><img src="assets/konstam.webp" width="690" height="865" loading="lazy" alt="Marvin Konstam" /></div><h3>Marvin Konstam, MD</h3><p class="role">Founder, Chief Scientific Officer</p>
+        <details><summary>Background</summary><ul class="creds"><li>Heart failure and ventricular remodeling</li><li>Chief Physician Executive Emeritus, Cardiovascular Center, Tufts Medical Center</li><li>Professor of Medicine and Radiology, Tufts University School of Medicine</li><li>Past President, Heart Failure Society of America</li><li>Member of multiple FDA advisory panels</li></ul></details></article>
+      <article class="lead"><div class="portrait"><img src="assets/udelson.webp" width="690" height="876" loading="lazy" alt="James Udelson" /></div><h3>James Udelson, MD</h3><p class="role">Founder, Chief Medical Officer</p>
+        <details><summary>Background</summary><ul class="creds"><li>Nuclear cardiology and imaging endpoints</li><li>Chief of Cardiology and Director of Nuclear Cardiology, Tufts Medical Center</li><li>Professor of Medicine and Radiology, Tufts University School of Medicine</li><li>Past President, American Society of Nuclear Cardiology</li><li>Associate Editor, JAMA Cardiology</li><li>Past member, FDA Medical Imaging Drugs Advisory Committee</li></ul></details></article>
+      <article class=""><div class="portrait"><img src="assets/rusch.webp" width="354" height="445" loading="lazy" alt="Lorraine M. Rusch" /></div><h3>Lorraine M. Rusch, PhD</h3><p class="role">CEO and President</p>
+        <details><summary>Background</summary><ul class="creds"><li>Has led drug development at biopharmaceutical, CRO, and medical device organizations</li><li>Background in clinical pharmacology and translational medicine</li></ul></details></article>
+      <article class=""><div class="portrait"><img src="assets/patel.webp" width="401" height="507" loading="lazy" alt="Ayan Patel" /></div><h3>Ayan Patel, MD</h3><p class="role">Medical Director</p>
+        <details><summary>Background</summary><ul class="creds"><li>More than 25 years in core lab research, 15 of them with CCS</li><li>Director, Cardiovascular Imaging and Hemodynamic Laboratory, Tufts</li></ul></details></article>
     </div>
     <ul class="team">
       <li><h3>Jing Dai, MD, PhD</h3><p class="role">Core Lab Director</p></li>
@@ -706,9 +641,8 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
   <div class="wrap contact">
     <div>
       <h2>Tell us about your <em>trial</em>.</h2>
-      <p class="lede">Bring us a protocol concept or a development problem. We will put the right cardiovascular, data, core laboratory, and operational people in the room for a working feasibility discussion.</p>
-      <p class="mail">Or write to <a href="mailto:info@ccstrials.com">info@ccstrials.com</a></p>
-      <div class="meet"><h3>Meet us at a congress</h3><div id="events"><p>Our next congress dates are being confirmed. Tell us which meetings you'll be at and we'll find a time.</p></div></div>
+      <p class="mail"><a href="mailto:info@ccstrials.com">info@ccstrials.com</a></p>
+      <div class="meet" id="meet" hidden><h3>Meet us at a congress</h3><div id="events"></div></div>
     </div>
     <form id="form" novalidate>
       <div class="field"><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" required aria-describedby="e-name" /><p class="err" id="e-name"></p></div>
@@ -1057,11 +991,11 @@ const ECG = (p) => wave(p, .83, .026, .13) + wave(p, .972, .0085, -.10) + wave(p
 /* ---------- hero: the heart, its modality switch, and the trace ---------- */
 (() => {
   const SAY = [
-    'Echo. Red is blood entering the ventricles, and blue is blood on its way out.',
-    'Hemodynamics. The red catheter tip sits in the left ventricle and records the red pressure trace below.',
-    'PET. The bright wall is heart muscle taking up tracer. PET can also measure myocardial blood flow.',
-    'SPECT. Tracer uptake shows which parts of the ventricular wall are perfused.',
-    'MUGA. Labeled red blood cells light up the blood pool, which shows how much the ventricle ejects with each beat.'
+    'Echo: red is blood filling the ventricles.',
+    'Hemodynamics: the catheter tip records the red pressure trace.',
+    'PET: heart muscle taking up tracer.',
+    'SPECT: which parts of the wall are perfused.',
+    'MUGA: labeled blood, beat by beat.'
   ];
   const STILLS = ['echo', 'hemo', 'pet', 'spect', 'muga'];
   const NAMES = ['echo', 'catheterization', 'PET', 'SPECT', 'MUGA'];
@@ -1160,21 +1094,83 @@ const ECG = (p) => wave(p, .83, .026, .13) + wave(p, .972, .0085, -.10) + wave(p
   if (document.fonts) document.fonts.ready.then(draw);
 })();
 
-/* ---------- nine thousand dots ---------- */
+/* ---------- one trial, four jobs: split between companies, or one line through all four ---------- */
 (() => {
-  const c = $('dots'), N = 9000, RED = 300;
-  const draw = () => {
-    const w = c.parentElement.clientWidth, d = Math.min(devicePixelRatio || 1, 2);
-    const cols = Math.round(Math.sqrt(N * w / (w < 700 ? 470 : 400))), g = w / cols, rows = Math.ceil(N / cols), h = rows * g;
-    c.style.height = h + 'px'; c.width = w * d; c.height = h * d;
-    const x = c.getContext('2d'); x.scale(d, d);
-    for (const red of [false, true]) {
-      x.fillStyle = red ? '#E63946' : '#0A2A5E'; x.beginPath();
-      for (let i = red ? N - RED : 0; i < (red ? N : N - RED); i++) { const px = (i % cols + .5) * g, py = (Math.floor(i / cols) + .5) * g, r = g * .27; x.moveTo(px + r, py); x.arc(px, py, r, 0, 6.2832); }
-      x.fill();
-    }
+  const svg = $('flow'), sw = $('flowSwitch'), NS = 'http://www.w3.org/2000/svg';
+  const JOBS = [['Trial conduct', 'CRO'], ['Endpoints', 'CEC vendor'], ['Images', 'Imaging lab'], ['Statistics', 'Statistics group']];
+  const mix = (a, b, t) => a + (b - a) * t, ink = (a, b, t) => 'rgb(' + a.map((v, i) => Math.round(mix(v, b[i], t))).join(',') + ')';
+  const GREY = [93, 102, 117], RED = [230, 57, 70], NAVY = [10, 42, 94], WHITE = [255, 255, 255];
+  const el = (n, at, txt) => { const e = document.createElementNS(NS, n); for (const k in at) e.setAttribute(k, at[k]); if (txt) e.textContent = txt; svg.append(e); return e; };
+  let tall = null, parts, t = 1, goal = 1, raf = 0, last = 0;
+  const build = () => {
+    svg.replaceChildren(); svg.setAttribute('viewBox', tall ? '0 0 340 620' : '0 0 1200 400');
+    const band = tall ? el('rect', { x: 20, y: 20, width: 300, height: 580, rx: 14, fill: '#0A2A5E' }) : el('rect', { x: 0, y: 66, width: 1200, height: 268, rx: 14, fill: '#0A2A5E' });
+    const boxes = JOBS.map(() => el('rect', { width: tall ? 178 : 216, height: tall ? 72 : 118, rx: 10, fill: '#fff', stroke: '#9DB1D1', 'stroke-width': 1.5 }));
+    const path = el('path', { fill: 'none', 'stroke-width': tall ? 4 : 5, 'stroke-linecap': 'round' });
+    const nodes = JOBS.map(() => el('circle', { r: tall ? 10 : 13, 'stroke-width': 3 }));
+    const jobs = JOBS.map((j) => el('text', { 'font-size': tall ? 18 : 22, 'font-weight': 700, 'text-anchor': tall ? 'start' : 'middle' }, j[0]));
+    const own = JOBS.map((j) => el('text', { 'font-size': tall ? 15 : 18, 'font-weight': 600, fill: '#5D6675', 'text-anchor': tall ? 'start' : 'middle' }, j[1]));
+    parts = { band, boxes, path, nodes, jobs, own };
   };
-  let w0 = 0; new ResizeObserver(() => { const w = c.parentElement.clientWidth; if (w !== w0) { w0 = w; draw(); } }).observe(c.parentElement);
+  const draw = () => {
+    const k = t * t * (3 - 2 * t), P = JOBS.map((_, i) => tall ? [mix([44, 146, 44, 146][i], 92, k), 92 + i * 146] : [150 + i * 300, mix([92, 290, 104, 282][i], 186, k)]);
+    let d = tall ? 'M' + P[0][0] + ' 0' : 'M0 ' + P[0][1];
+    const all = tall ? [[P[0][0], 0], ...P, [P[3][0], 620]] : [[0, P[0][1]], ...P, [1200, P[3][1]]];
+    for (let i = 1; i < all.length; i++) { const [a, b] = [all[i - 1], all[i]]; d += tall ? ` C${a[0]} ${(a[1] + b[1]) / 2} ${b[0]} ${(a[1] + b[1]) / 2} ${b[0]} ${b[1]}` : ` C${(a[0] + b[0]) / 2} ${a[1]} ${(a[0] + b[0]) / 2} ${b[1]} ${b[0]} ${b[1]}`; }
+    parts.path.setAttribute('d', d); parts.path.setAttribute('stroke', ink(GREY, RED, k)); parts.band.setAttribute('opacity', k);
+    P.forEach(([x, y], i) => {
+      const b = parts.boxes[i], n = parts.nodes[i], j = parts.jobs[i], o = parts.own[i];
+      b.setAttribute('x', tall ? x - 26 : x - 108); b.setAttribute('y', tall ? y - 36 : y - 40); b.setAttribute('opacity', 1 - k);
+      n.setAttribute('cx', x); n.setAttribute('cy', y); n.setAttribute('fill', ink(WHITE, RED, k)); n.setAttribute('stroke', ink(GREY, WHITE, k));
+      j.setAttribute('x', tall ? x + 24 : x); j.setAttribute('y', tall ? mix(y - 3, y + 6, k) : y + 52); j.setAttribute('fill', ink(NAVY, WHITE, k));
+      o.setAttribute('x', tall ? x + 24 : x); o.setAttribute('y', tall ? y + 19 : y - 54); o.setAttribute('opacity', Math.max(0, 1 - 2 * k));
+    });
+  };
+  const step = (now) => { raf = 0; const dt = Math.min(now - last, 50) / 1100; last = now; t = goal > t ? Math.min(goal, t + dt) : Math.max(goal, t - dt); draw(); if (t !== goal) raf = requestAnimationFrame(step); };
+  const to = (g) => { goal = g; [...sw.children].forEach((b) => b.setAttribute('aria-pressed', +b.dataset.t === g)); if (calm.matches) { t = g; draw(); } else if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); } };
+  const fit = () => { const v = innerWidth <= 760; if (v !== tall) { tall = v; build(); } draw(); };
+  fit(); addEventListener('resize', fit);
+  let touched = false; sw.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { touched = true; to(+b.dataset.t); } });
+  /* first view: show the split, then draw it together once */
+  if (!calm.matches) { t = goal = 0; [...sw.children].forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === '0')); draw();
+    const o = new IntersectionObserver((e) => { if (e[0].isIntersecting) { o.disconnect(); setTimeout(() => { if (!touched) to(1); }, 1500); } }, { threshold: .6 }); o.observe(svg); }
+})();
+
+/* ---------- the endpoints, drawn as a heart: one dot each, one shell per trial ---------- */
+(() => {
+  const c = $('dots'), x = c.getContext('2d'), list = $('trials');
+  const COUNT = [5300, 1800, 850, 650, 360, 300, 206, 200], N = COUNT.reduce((a, b) => a + b);
+  const TINT = ['#7F9CCB', '#9DB4D6', '#C6D4EA', '#DCE6F5', '#8FA8D0', '#F4F7FC', '#B9CAE5', '#F4F7FC'];
+  /* signed "radius" of a point in the heart curve: 1 on the outline, 0 at the centre */
+  const E = []; for (let i = 0; i < 720; i++) { const a = i / 720 * 2 * Math.PI, X = 16 * Math.sin(a) ** 3, Y = 13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a); E.push([X / 17, (Y + 1.5) / 17]); }
+  const rim = new Float32Array(1440); { const pol = E.map(([a, b]) => [Math.atan2(b, a), Math.hypot(a, b)]).sort((p, q) => p[0] - q[0]); let j = 0; for (let i = 0; i < 1440; i++) { const a = -Math.PI + (i + .5) / 1440 * 2 * Math.PI; while (j < pol.length - 1 && pol[j][0] < a) j++; rim[i] = pol[j][1]; } }
+  const rad = (a, b) => Math.hypot(a, b) / rim[Math.min(1439, Math.floor((Math.atan2(b, a) + Math.PI) / (2 * Math.PI) * 1440))];
+  const grid = (g) => { const o = []; let r = 0; for (let b = -1.1; b < 1.1; b += g * .866, r++) for (let a = -1.1 + (r % 2) * g / 2; a < 1.1; a += g) { const q = rad(a, b); if (q < 1) o.push([a, b, q]); } return o; };
+  let lo = .01, hi = .06; for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2; grid(m).length >= N ? lo = m : hi = m; }
+  const pts = grid(lo).sort((p, q) => q[2] - p[2]).slice(0, N), gap = lo;
+  let s = 7; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  const from = pts.map(() => { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * 1.0; return [Math.cos(a) * r, Math.sin(a) * r, rnd() * .35]; });
+  let pick = -1, prog = calm.matches ? 1 : 0, raf = 0, last = 0, seen = calm.matches, beat = 0;
+  const draw = () => {
+    const w = c.width, h = c.height, k = Math.min(w, h * 1.02) * .485, cx = w / 2, cy = h * .5, pulse = 1 + .035 * Math.sin(Math.min(1, beat) * Math.PI), r = gap * k * .36;
+    x.clearRect(0, 0, w, h); let i = 0;
+    COUNT.forEach((n, g) => {
+      x.fillStyle = pick < 0 ? TINT[g] : g === pick ? '#E63946' : '#27426F'; x.beginPath();
+      const rr = g === pick ? r * 1.22 : r;
+      for (const end = i + n; i < end; i++) { const p = pts[i], f = from[i]; let e = Math.min(1, Math.max(0, (prog * 1.35 - f[2]))); e = 1 - (1 - e) ** 3; const X = cx + (f[0] + (p[0] - f[0]) * e) * k * pulse, Y = cy - (f[1] + (p[1] - f[1]) * e) * k * pulse; x.moveTo(X + rr, Y); x.arc(X, Y, rr, 0, 6.2832); }
+      x.fill();
+    });
+  };
+  const step = (now) => { raf = 0; const dt = Math.min(now - last, 50); last = now; if (prog < 1) prog = Math.min(1, prog + dt / 1700); else if (beat < 1) beat = Math.min(1, beat + dt / 420); draw(); if (prog < 1 || beat < 1) raf = requestAnimationFrame(step); };
+  const size = () => { const b = c.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); c.width = b.width * d; c.height = b.height * d; draw(); };
+  new ResizeObserver(size).observe(c);
+  if (!seen) { const o = new IntersectionObserver((e) => { if (e[0].isIntersecting) { o.disconnect(); last = performance.now(); raf = requestAnimationFrame(step); } }, { threshold: .35 }); o.observe(c); }
+  const show = (i) => { if (i !== pick) { pick = i; if (!raf) draw(); } };
+  let held = -1; const btns = [...list.querySelectorAll('button')];
+  btns.forEach((b, i) => {
+    b.addEventListener('click', () => { held = held === i ? -1 : i; btns.forEach((o, k) => o.setAttribute('aria-pressed', k === held)); show(held); });
+    b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(i); }); b.addEventListener('pointerleave', () => show(held));
+  });
 })();
 
 /* ---------- 35 days: one sweep, the first time it is seen ---------- */
@@ -1201,13 +1197,13 @@ const ECG = (p) => wave(p, .83, .026, .13) + wave(p, .972, .0085, -.10) + wave(p
   const ui = () => { pts.forEach((p, i) => { const q = px(p); hs[i].style.left = q[0] + '%'; hs[i].style.top = q[1] + '%'; }); put(line, px(pts[0]), px(pts[1])); if (n < 3) slots[n].firstChild.textContent = len(); };
   const start = () => { pts = STARTS[n].map((p) => [...p]); slots.forEach((s, i) => s.classList.toggle('live', i === n)); image(); ui(); };
   const reset = () => { n = 0; vals = []; slots.forEach((s) => { s.firstChild.textContent = '\u00a0'; }); tru.setAttribute('visibility', 'hidden'); hs.forEach((h) => { h.hidden = false; }); line.removeAttribute('visibility');
-    rec.textContent = 'Record read 1'; say.textContent = 'Each read is a fresh image of the same ventricle.'; start(); };
+    rec.textContent = 'Record read 1'; say.textContent = ''; start(); };
   const finish = () => {
     const lo = Math.min(...vals), hi = Math.max(...vals), sp = hi - lo, avg = Math.round((vals[0] + vals[1] + vals[2]) / 3), off = Math.abs(avg - 85);
     slots.forEach((s) => s.classList.remove('live')); put(tru, px(TRUE[0]), px(TRUE[1])); tru.setAttribute('visibility', 'visible'); hs.forEach((h) => { h.hidden = true; }); line.setAttribute('visibility', 'hidden');
     const first = sp === 0 ? 'Your three reads agree exactly.' : sp <= 2 ? 'Your three reads agree to within ' + sp + ' mm.' : 'Your three reads differ by ' + sp + ' mm.';
-    const second = sp <= 2 && off <= 2 ? ' The red line is the true length, 85 mm. You were consistent and accurate.' : sp <= 2 ? ' The red line is the true length, 85 mm, so you were consistent but ' + off + ' mm ' + (avg > 85 ? 'long.' : 'short.') : ' The ventricle was 85 mm every time, as the red line shows.';
-    say.innerHTML = '<strong>' + first + '</strong>' + second + ' That spread is intra-reader variability. Our core lab assesses it, along with the variability between readers.';
+    const second = sp <= 2 && off > 2 ? ' The true length is 85 mm, so you read ' + off + ' mm ' + (avg > 85 ? 'long.' : 'short.') : ' The true length is 85 mm, shown in red.';
+    say.innerHTML = '<strong>' + first + '</strong>' + second;
     rec.textContent = 'Start again';
   };
   const move = (i, x, y) => { const lim = V.half * .96; pts[i] = [Math.min(V.cx + lim, Math.max(V.cx - lim, x)), Math.min(V.cy + lim, Math.max(V.cy - lim, y))]; ui(); };
@@ -1222,7 +1218,7 @@ const ECG = (p) => wave(p, .83, .026, .13) + wave(p, .972, .0085, -.10) + wave(p
     if (n === 3) return reset();
     vals.push(len()); n++;
     if (n === 3) return finish();
-    rec.textContent = 'Record read ' + (n + 1); say.textContent = 'Recorded ' + vals[n - 1] + ' mm. Here is a fresh image of the same ventricle.'; start();
+    rec.textContent = 'Record read ' + (n + 1); say.textContent = 'Same ventricle, fresh image.'; start();
   });
   const o = new IntersectionObserver((e) => { if (!e[0].isIntersecting) return; o.disconnect(); heart = createHeart(cv); if (!heart) { document.documentElement.classList.add('no-gl'); cv.remove(); return; } heart.onrestore = image; shown = true; start(); }, { rootMargin: '500px' });
   o.observe(box);
@@ -1245,7 +1241,7 @@ $('filters').addEventListener('click', (e) => {
   if (!next.length) return;
   const f = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }), ul = document.createElement('ul');
   next.forEach((e) => { const li = document.createElement('li'), s = document.createElement('span'), a = document.createElement(e.url ? 'a' : 'span'); s.textContent = f.formatRange(day(e.start), day(e.end)); a.textContent = e.name + ', ' + e.place; if (e.url) { a.href = e.url; a.target = '_blank'; a.rel = 'noopener'; } li.append(s, a); ul.append(li); });
-  $('events').replaceChildren(ul);
+  $('events').replaceChildren(ul); $('meet').hidden = false;
 })();
 
 /* ---------- contact form ---------- */
