@@ -118,12 +118,17 @@ h1 { font-size: clamp(2.9rem, min(6.2vw, 8.9svh), 6rem); line-height: 1; max-wid
 h2.wide { max-width: 22ch; margin-bottom: clamp(36px, 4.4vw, 60px); }
 
 /* ---------- CRO + ARO ---------- */
-.both-sec { padding-block: clamp(64px, 7vw, 100px); }
-.both-sec h2 { max-width: none; margin: 0 auto clamp(20px, 2.4vw, 34px); text-align: center; }
-.both { width: min(100%, 1180px); height: auto; margin-inline: auto; overflow: visible; }
+.both-sec { position: relative; overflow: hidden; padding-block: clamp(36px, 4.6vh, 60px) clamp(30px, 4vh, 48px); border-top: 1px solid rgba(255,255,255,.14); }
+.both-sec .wrap { position: relative; }
+.union { position: absolute; inset: 0; width: 100%; height: 100%; }
+.both-sec h2 { max-width: none; margin: 0 auto clamp(14px, 2vh, 28px); text-align: center; }
+.both { width: min(100%, 1180px, max(640px, (100svh - 336px) * 2)); height: auto; margin-inline: auto; overflow: visible; }
 .both text { font-family: var(--sans); }
-.both .ccs { font-family: var(--serif); font-weight: 700; }
-.both-say { margin-top: clamp(16px, 2vw, 28px); text-align: center; font: italic 600 clamp(1.4rem, 2.5vw, 2.1rem)/1.2 var(--serif); color: var(--red-dark); }
+.gl .both .flat { display: none; }
+.both-sec:not(.gl) .both text { stroke: none; }
+.both-say { margin-top: clamp(12px, 1.8vh, 24px); text-align: center; font: italic 600 clamp(1.4rem, 2.5vw, 2.1rem)/1.2 var(--serif); color: #fff; opacity: 0; transition: opacity .9s; }
+.done .both-say { opacity: 1; }
+.both-ctl { display: flex; justify-content: center; gap: 10px; margin-top: 16px; }
 
 /* ---------- approach ---------- */
 .switch { display: inline-flex; border: 1.5px solid var(--navy); border-radius: 9px; padding: 4px; background: #fff; }
@@ -416,11 +421,13 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 </section>
 
 <!-- ===================== CRO + ARO ===================== -->
-<section class="section both-sec" id="approach">
+<section class="section dark both-sec" id="approach">
+  <canvas class="union" id="union" aria-hidden="true"></canvas>
   <div class="wrap">
     <h2 class="wide">CCS was built as <em>both</em></h2>
     <svg class="both" id="both" role="img" aria-label="Two overlapping circles. A commercial CRO brings scale and commercial discipline, but its thought leaders are rarely the principals. An academic research organization brings thought leaders and investigator networks, with university bureaucracy. CCS sits where the two overlap and keeps the strengths of each."></svg>
     <p class="both-say">A cardiologist-led CRO</p>
+    <div class="both-ctl"><button type="button" class="play" id="unionAgain">Replay</button><button type="button" class="play" id="unionPause">Pause</button></div>
   </div>
 </section>
 
@@ -1091,47 +1098,134 @@ const ECG = (p) => wave(p, .83, .026, .13) + wave(p, .972, .0085, -.10) + wave(p
   if (document.fonts) document.fonts.ready.then(draw);
 })();
 
-/* ---------- CRO and ARO: two circles meet, and CCS keeps what each does well ---------- */
+/* ---------- CRO and ARO: two worlds of particles meet, and the overlap becomes CCS ---------- */
 (() => {
-  const svg = $('both'), NS = 'http://www.w3.org/2000/svg', NAVY = [10, 42, 94], WHITE = [255, 255, 255];
-  const mix = (a, b, t) => a + (b - a) * t, ink = (a, b, t) => 'rgb(' + a.map((v, i) => Math.round(mix(v, b[i], t))).join(',') + ')';
+  const sec = $('approach'), svg = $('both'), cv = $('union'), NS = 'http://www.w3.org/2000/svg', LOGO = 'assets/v2/logo.webp';
+  const mix = (a, b, t) => a + (b - a) * t, ramp = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const el = (n, at, txt, into) => { const e = document.createElementNS(NS, n); for (const k in at) e.setAttribute(k, at[k]); if (txt) e.textContent = txt; (into || svg).append(e); return e; };
   /* every label is [text, x and y while apart, x and y once joined] */
-  const WIDE = { box: '0 0 1200 600', r: 290, apart: [[295, 300], [905, 300]], join: [[455, 300], [745, 300]], badge: 64, big: 58, small: 19, ccs: 46,
-    name: [['Commercial', 'CRO', 295, 168, 305, 262], ['Academic', 'ARO', 905, 168, 895, 262]],
+  const WIDE = { w: 1200, h: 600, r: 290, apart: [[295, 300], [905, 300]], join: [[455, 300], [745, 300]], big: 62, small: 20, heart: 176, logo: 78,
+    name: [['Commercial', 'CRO', 295, 178, 298, 272], ['Academic', 'ARO', 905, 178, 902, 272]],
     good: [['Scale', 295, 292, 600, 158], ['Commercial discipline', 295, 330, 600, 194], ['Investigator networks', 905, 292, 600, 418], ['Thought leaders', 905, 330, 600, 454]],
-    bad: [[['Thought leaders', 'rarely principals'], 295, 446, 305, 392], [['University', 'bureaucracy'], 905, 446, 895, 392]] };
-  const TALL = { box: '0 0 360 690', r: 165, apart: [[180, 170], [180, 520]], join: [[180, 280], [180, 410]], badge: 35, big: 34, small: 15, ccs: 25,
+    bad: [[['Thought leaders', 'rarely principals'], 295, 436, 298, 392], [['University', 'bureaucracy'], 905, 436, 902, 392]] };
+  const TALL = { w: 360, h: 690, r: 165, apart: [[180, 170], [180, 520]], join: [[180, 280], [180, 410]], big: 34, small: 15, heart: 82, logo: 44,
     name: [['Commercial', 'CRO', 180, 94, 180, 180], ['Academic', 'ARO', 180, 630, 180, 545]],
     good: [['Scale', 180, 208, 180, 270], ['Commercial discipline', 180, 232, 180, 293], ['Investigator networks', 180, 452, 180, 407], ['Thought leaders', 180, 476, 180, 430]],
     bad: [[['Thought leaders rarely principals'], 180, 150, 180, 212], [['University bureaucracy'], 180, 546, 180, 482]] };
-  let L = null, el0, t = 1, raf = 0, last = 0;
+  const BEAT = 1.15;
+  let L = null, E, G = null, clock = 0, playing = !calm.matches, visible = false, raf = 0, last = 0, mouse = [-9999, -9999], box = null;
+
+  /* ---- labels and, where there is no graphics card, flat circles ---- */
   const build = () => {
-    svg.replaceChildren(); svg.setAttribute('viewBox', L.box);
-    const mid = { 'text-anchor': 'middle' }, disc = ['rgba(230,57,70,.12)', 'rgba(30,65,128,.13)'].map((f) => el('circle', { r: L.r, fill: f }));
-    const lens = el('path', { fill: '#0A2A5E' }), edge = ['#E63946', '#0A2A5E'].map((c) => el('circle', { r: L.r, fill: 'none', stroke: c, 'stroke-width': L.r > 200 ? 3.5 : 2.5 }));
-    const name = L.name.map((n, i) => { const g = el('g', { ...mid, fill: i ? '#0A2A5E' : '#C42A37' }); el('text', { 'font-size': L.small, 'font-weight': 600, y: -L.big * .98 }, n[0], g); el('text', { 'font-size': L.big, 'font-weight': 700, 'letter-spacing': '-.01em' }, n[1], g); return g; });
-    const bad = L.bad.map((b) => { const g = el('g', { ...mid, fill: '#5D6675' }), lines = b[0].map((s, i) => { const y = i * L.small * 1.35, x = el('text', { 'font-size': L.small, 'font-weight': 500, y }, s, g), w = x.getComputedTextLength(); return [el('line', { y1: y - L.small * .3, y2: y - L.small * .3, x1: -w / 2 - 3, stroke: '#5D6675', 'stroke-width': 1.6 }, '', g), w]; }); return { g, lines }; });
-    const badge = el('g', {}); el('circle', { r: L.badge, fill: '#fff' }, '', badge); el('text', { ...mid, class: 'ccs', 'font-size': L.ccs, fill: '#0A2A5E', y: L.ccs * .22 }, 'CCS', badge);
-    const u = L.badge * .42, v = L.ccs * .47; el('rect', { x: -u, y: v, width: u, height: L.badge * .075, fill: '#E63946' }, '', badge); el('rect', { x: 0, y: v, width: u, height: L.badge * .075, fill: '#0A2A5E' }, '', badge);
-    const good = L.good.map((g) => el('text', { ...mid, 'font-size': L.small * 1.1, 'font-weight': 700 }, g[0]));
-    el0 = { disc, lens, edge, name, bad, badge, good };
+    svg.replaceChildren(); svg.setAttribute('viewBox', `0 0 ${L.w} ${L.h}`);
+    const mid = { 'text-anchor': 'middle' }, halo = { stroke: '#051A3D', 'stroke-width': L.small * .42, 'stroke-linejoin': 'round', 'paint-order': 'stroke' };
+    const disc = ['rgba(230,57,70,.20)', 'rgba(157,180,214,.16)'].map((f) => el('circle', { r: L.r, fill: f, class: 'flat' })), lens = el('path', { fill: '#1E4180', class: 'flat' });
+    const edge = ['#E63946', '#9DB4D6'].map((c) => el('circle', { r: L.r, fill: 'none', stroke: c, 'stroke-width': L.r > 200 ? 2 : 1.5 }));
+    const df = el('defs', {}), rg = el('radialGradient', { id: 'pulse' }, '', df); [[0, .85], [.35, .34], [1, 0]].forEach(([o, a]) => el('stop', { offset: o, 'stop-color': '#E63946', 'stop-opacity': a }, '', rg));
+    const glow = el('circle', { r: L.heart * 1.25, cx: L.w / 2, cy: L.h / 2, fill: 'url(#pulse)', opacity: 0 });
+    const name = L.name.map((n, i) => { const g = el('g', { ...mid, ...halo, fill: '#fff' }); el('text', { 'font-size': L.small, 'font-weight': 600, y: -L.big * .98 }, n[0], g); el('text', { 'font-size': L.big, 'font-weight': 700 }, n[1], g); return g; });
+    const bad = L.bad.map((b) => { const g = el('g', { ...mid, ...halo, fill: '#C6D4EA' }), lines = b[0].map((s, i) => { const y = i * L.small * 1.35, x = el('text', { 'font-size': L.small, 'font-weight': 500, y }, s, g), w = x.getComputedTextLength(); return [el('line', { y1: y - L.small * .3, y2: y - L.small * .3, x1: -w / 2 - 3, stroke: '#E63946', 'stroke-width': 2, 'paint-order': 'normal' }, '', g), w]; }); return { g, lines }; });
+    const good = L.good.map((g) => el('text', { ...mid, ...halo, 'font-size': L.small * 1.1, 'font-weight': 700, fill: '#fff' }, g[0]));
+    const lw = L.logo * 398 / 132, logo = el('image', { href: LOGO, width: lw, height: L.logo, x: L.w / 2 - lw / 2, y: L.h / 2 - L.logo / 2 });
+    E = { disc, lens, edge, name, bad, good, logo, glow };
   };
+
+  /* ---- particles: position, side and job are fixed; the shader does the rest ---- */
+  const VS = `#version 300 es
+in vec4 aP; in vec4 aQ; in float aD;
+uniform vec2 uRes,uA,uB,uM; uniform vec3 uH; uniform float uR,uT,uAsm,uK,uFly,uSpin,uPx,uBeat,uAge,uShed,uLogo;
+out vec4 vC;
+mat2 rot(float a){float s=sin(a),c=cos(a);return mat2(c,-s,s,c);}
+float h1(float n){return fract(sin(n*127.1+3.7)*43758.547);}
+const vec3 RED=vec3(.902,.224,.275), DK=vec3(.70,.16,.20), BLU=vec3(.56,.69,.90), WHT=vec3(1.), GRY=vec3(.62,.69,.80);
+void main(){
+  float side=aQ.x, role=aQ.y, rn=aP.w, dir=side<.5?1.:-1.; vec2 c=side<.5?uA:uB, mid=(uA+uB)*.5, ax=normalize(uB-uA)*-dir;
+  vec3 base=side<.5?RED:BLU, col=base; float al=1., sz=1.;
+  vec3 p=aP.xyz; p.xz=rot(uSpin*dir)*p.xz; p.xy=rot(.34*dir)*p.xy;
+  vec2 s=c+p.xy*uR; float z=p.z*.5+.5;
+  /* gathering: dust from across the screen spirals into each globe */
+  float as=smoothstep(rn*.5,rn*.5+.5,uAsm); as=1.-pow(1.-as,3.);
+  vec2 dust=(vec2(h1(rn*91.),h1(rn*37.+2.))*1.2-.1)*uRes; vec2 off=dust-s; s+=rot(as*1.5*dir)*off*(1.-as);
+  float inA=smoothstep(uR,uR*.97,length(s-uA))*smoothstep(uR,uR*.97,length(s-uB));
+  if(role<.5){ al=mix(.20,1.,z*z); sz=mix(.8,1.7,z*z); col=mix(col,WHT,inA*uK*.9); al*=mix(1.,.62,inA*uK); }
+  else if(role<1.5){ float f=smoothstep(rn*.5,rn*.5+.5,uFly); f=f*f*(3.-2.*f); vec2 tg=uH.xy+aQ.zw*uH.z*(1.+.085*uBeat);
+    vec2 v=s-tg; s=tg+rot(f*3.4)*v*(1.-f); col=mix(mix(col,WHT,sin(f*3.14159)*.75),mix(vec3(.945,.17,.23),DK,aD),smoothstep(.6,1.,f)); al=mix(mix(.12,.8,z),1.,f)*(1.-uLogo*.9); sz=mix(.95,1.12,f); }
+  else if(role<2.5){ float u=fract(uT*.105+rn), a=(h1(rn*53.)-.5)*2.5; vec2 st=c+rot(a)*ax*uR*(.72+.26*h1(rn*17.)); vec2 v=st-mid; s=mid+rot(u*2.1)*v*pow(1.-u,1.15);
+    al=uK*smoothstep(0.,.16,u)*(1.-smoothstep(.80,.93,u)); col=mix(base,WHT,smoothstep(.25,.75,u)); sz=1.9-.5*u; }
+  else { float u=clamp((uShed-rn*.45)/.55,0.,1.); vec2 st=c+ax*uR*(.52+.32*h1(rn*17.))+vec2(-ax.y,ax.x)*uR*(h1(rn*53.)-.5)*.34+vec2(0.,uR*.30)*abs(ax.x);
+    s=st+ax*uR*(.15+.55*h1(rn*71.))*u+vec2((h1(rn*29.)-.5)*uR*.2*u,uR*1.1*u*u); al=step(.001,u)*(1.-u*u); col=GRY; sz=1.6; }
+  /* each beat sends a ripple out through both globes */
+  vec2 dm=s-mid; float ds=length(dm), w=exp(-pow((ds-uAge*uR*2.1)/(uR*.13),2.))*exp(-uAge*1.9)*step(0.,uAge);
+  if(role<.5){ s+=dm/max(ds,1.)*w*uR*.05; float g=1.-.75*inA*uK; al=min(1.,al+w*.8*g); sz*=1.+w*.8*g; }
+  vec2 q=s-uM; float m=exp(-dot(q,q)/(uR*uR*.045)); s+=q/max(length(q),1.)*m*uR*.13;
+  al*=smoothstep(0.,.12,uAsm);
+  gl_Position=vec4(s.x/uRes.x*2.-1.,1.-s.y/uRes.y*2.,0.,1.); gl_PointSize=uPx*sz; vC=vec4(col,al);
+}`;
+  const FS = `#version 300 es
+precision mediump float; in vec4 vC; out vec4 o; void main(){ float d=length(gl_PointCoord-.5); float a=vC.a*(1.-smoothstep(.34,.5,d)); o=vec4(vC.rgb*a,a); }`;
+  const heartPoints = (n) => new Promise((ok) => {   /* the logo's own heart, sampled */
+    const im = new Image(); im.onerror = () => ok(null);
+    im.onload = () => { const S = 64, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, S, S); const d = x.getImageData(0, 0, S, S).data, on = [];
+      for (let i = 0; i < S * S; i++) if (d[i * 4 + 3] > 140) on.push(i);
+      const out = []; for (let k = 0; k < n; k++) { const i = on[Math.floor((k + Math.random()) / n * on.length)]; out.push([(i % S + Math.random()) / S - .5, (Math.floor(i / S) + Math.random()) / S - .5, d[i * 4] < 205 ? 1 : 0]); } ok(out); };
+    im.src = document.querySelector('link[rel="icon"]').href;
+  });
+  const makeGL = async () => {
+    const heart = await heartPoints(2600); if (!heart) return null;
+    const gl = cv.getContext('webgl2', { alpha: true, antialias: false, premultipliedAlpha: true }); if (!gl) return null;
+    const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(s)); return s; };
+    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null; gl.useProgram(pr);
+    const D = [], add = (p, side, role, a = 0, b = 0, d = 0) => D.push(p[0], p[1], p[2], Math.random(), side, role, a, b, d);
+    const shell = innerWidth <= 760 ? 3400 : 7600, GA = Math.PI * (3 - Math.sqrt(5));
+    for (let s = 0; s < 2; s++) {
+      for (let i = 0; i < shell; i++) { const y = 1 - 2 * (i + .5) / shell, r = Math.sqrt(1 - y * y), a = i * GA; add([Math.cos(a) * r, y, Math.sin(a) * r], s, 0); }
+      for (let i = 0; i < 640; i++) add([0, 0, 0], s, 2);
+      for (let i = 0; i < 620; i++) add([0, 0, 0], s, 3);
+    }
+    heart.forEach((h, i) => { const y = Math.random() * 2 - 1, a = Math.random() * 6.283, r = Math.sqrt(1 - y * y), q = Math.cbrt(Math.random()) * .92; add([Math.cos(a) * r * q, y * q, Math.sin(a) * r * q], i % 2, 1, h[0], h[1], h[2]); });
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(D), gl.STATIC_DRAW);
+    [['aP', 4, 0], ['aQ', 4, 16], ['aD', 1, 32]].forEach(([n, k, o]) => { const l = gl.getAttribLocation(pr, n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, k, gl.FLOAT, false, 36, o); });
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    const U = {}; ['uRes', 'uA', 'uB', 'uM', 'uH', 'uR', 'uT', 'uAsm', 'uK', 'uFly', 'uSpin', 'uPx', 'uBeat', 'uAge', 'uShed', 'uLogo'].forEach((n) => { U[n] = gl.getUniformLocation(pr, n); });
+    return { gl, U, n: D.length / 9 };
+  };
+
+  const measure = () => { const a = cv.getBoundingClientRect(), b = svg.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(a.width * d); cv.height = Math.round(a.height * d); box = { x: (b.left - a.left) * d, y: (b.top - a.top) * d, k: b.width / L.w * d, d }; };
   const draw = () => {
-    const k = t * t * (3 - 2 * t), late = Math.min(1, Math.max(0, (t - .62) / .38)), c = [0, 1].map((i) => [mix(L.apart[i][0], L.join[i][0], k), mix(L.apart[i][1], L.join[i][1], k)]);
-    [0, 1].forEach((i) => [el0.disc[i], el0.edge[i]].forEach((e) => { e.setAttribute('cx', c[i][0]); e.setAttribute('cy', c[i][1]); }));
+    const T = clock, k = ramp(2, 3.9, T), late = ramp(3.7, 4.7, T), logo = ramp(6.9, 7.4, T), c = [0, 1].map((i) => [mix(L.apart[i][0], L.join[i][0], k), mix(L.apart[i][1], L.join[i][1], k)]);
+    const since = T - 4.3, ph = since > 0 ? since % BEAT : -1, thump = ph < 0 ? 0 : Math.exp(-((ph - .10) ** 2) / .004) + .55 * Math.exp(-((ph - .36) ** 2) / .005);
+    [0, 1].forEach((i) => { [E.disc[i], E.edge[i]].forEach((e) => { e.setAttribute('cx', c[i][0]); e.setAttribute('cy', c[i][1]); }); E.edge[i].setAttribute('opacity', ramp(.7, 1.5, T) * .8); });
     const dx = c[1][0] - c[0][0], dy = c[1][1] - c[0][1], d = Math.hypot(dx, dy), mx = (c[0][0] + c[1][0]) / 2, my = (c[0][1] + c[1][1]) / 2;
-    if (d < 2 * L.r) { const h = Math.sqrt(L.r * L.r - d * d / 4), nx = -dy / d * h, ny = dx / d * h; el0.lens.setAttribute('d', `M${mx + nx} ${my + ny} A${L.r} ${L.r} 0 0 0 ${mx - nx} ${my - ny} A${L.r} ${L.r} 0 0 0 ${mx + nx} ${my + ny}Z`); } else el0.lens.setAttribute('d', '');
-    L.name.forEach((n, i) => el0.name[i].setAttribute('transform', `translate(${mix(n[2], n[4], k)} ${mix(n[3], n[5], k)})`));
-    L.good.forEach((g, i) => { const e = el0.good[i]; e.setAttribute('x', mix(g[1], g[3], k)); e.setAttribute('y', mix(g[2], g[4], k)); e.setAttribute('fill', ink(NAVY, WHITE, Math.min(1, Math.max(0, (k - .55) / .25)))); });
-    L.bad.forEach((b, i) => { const e = el0.bad[i]; e.g.setAttribute('transform', `translate(${mix(b[1], b[3], k)} ${mix(b[2], b[4], k)})`); e.lines.forEach(([l, w]) => { l.setAttribute('x2', -w / 2 - 3 + (w + 6) * late); l.setAttribute('visibility', late ? 'visible' : 'hidden'); }); });
-    const s = late * (2 - late); el0.badge.setAttribute('transform', `translate(${mx} ${my}) scale(${s})`); el0.badge.setAttribute('visibility', s ? 'visible' : 'hidden');
+    if (d < 2 * L.r) { const h = Math.sqrt(L.r * L.r - d * d / 4), nx = -dy / d * h, ny = dx / d * h; E.lens.setAttribute('d', `M${mx + nx} ${my + ny} A${L.r} ${L.r} 0 0 0 ${mx - nx} ${my - ny} A${L.r} ${L.r} 0 0 0 ${mx + nx} ${my + ny}Z`); } else E.lens.setAttribute('d', '');
+    L.name.forEach((n, i) => { E.name[i].setAttribute('transform', `translate(${mix(n[2], n[4], k)} ${mix(n[3], n[5], k)})`); E.name[i].setAttribute('opacity', ramp(.8, 1.3, T)); });
+    L.good.forEach((g, i) => { const e = E.good[i]; e.setAttribute('x', mix(g[1], g[3], k)); e.setAttribute('y', mix(g[2], g[4], k)); e.setAttribute('opacity', ramp(1.1, 1.6, T)); });
+    L.bad.forEach((b, i) => { const e = E.bad[i]; e.g.setAttribute('transform', `translate(${mix(b[1], b[3], k)} ${mix(b[2], b[4], k)})`); e.g.setAttribute('opacity', ramp(1.3, 1.8, T) * (1 - .35 * ramp(4.6, 5.6, T))); e.lines.forEach(([l, w]) => { l.setAttribute('x2', -w / 2 - 3 + (w + 6) * late); l.setAttribute('visibility', late ? 'visible' : 'hidden'); }); });
+    const s = 1 + (logo >= 1 ? .035 * thump : 0); E.logo.setAttribute('opacity', G ? logo : late); E.logo.setAttribute('transform', `translate(${mx} ${my}) scale(${s}) translate(${-mx} ${-my})`);
+    E.glow.setAttribute('opacity', ramp(3.6, 4.4, T) * (.30 + .45 * thump)); E.glow.setAttribute('r', L.heart * (1.15 + .22 * thump) * (1 - .12 * logo));
+    sec.classList.toggle('done', T > 6.8);
+    if (!G || !box) return;
+    const { gl, U, n } = G, P = (x, y) => [box.x + x * box.k, box.y + y * box.k], set = ramp(6.2, 7, T), hs = mix(L.heart, L.logo, set);
+    gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform2f(U.uRes, cv.width, cv.height); gl.uniform2f(U.uA, ...P(...c[0])); gl.uniform2f(U.uB, ...P(...c[1])); gl.uniform2f(U.uM, mouse[0] * box.d, mouse[1] * box.d);
+    gl.uniform3f(U.uH, ...P(mx - 1.02 * L.logo * set, my), hs * box.k);
+    gl.uniform1f(U.uR, L.r * box.k); gl.uniform1f(U.uT, T); gl.uniform1f(U.uAsm, Math.min(1, T / 1.5)); gl.uniform1f(U.uK, k); gl.uniform1f(U.uFly, Math.min(1, Math.max(0, (T - 2.7) / 1.6)));
+    gl.uniform1f(U.uSpin, T * .22 + 2.6 * ramp(1.7, 4.3, T)); gl.uniform1f(U.uPx, 2.35 * box.d); gl.uniform1f(U.uBeat, thump); gl.uniform1f(U.uAge, ph < 0 ? -1 : ph); gl.uniform1f(U.uShed, Math.min(1, Math.max(0, (T - 3.8) / 2))); gl.uniform1f(U.uLogo, logo);
+    gl.drawArrays(gl.POINTS, 0, n);
   };
-  const step = (now) => { raf = 0; t = Math.min(1, t + Math.min(now - last, 50) / 2000); last = now; draw(); if (t < 1) raf = requestAnimationFrame(step); };
-  const fit = () => { const n = innerWidth <= 760 ? TALL : WIDE; if (n !== L) { L = n; build(); } draw(); };
-  if (!calm.matches) t = 0;
-  fit(); addEventListener('resize', fit); if (document.fonts) document.fonts.ready.then(() => { build(); draw(); });
-  if (!calm.matches) { const o = new IntersectionObserver((e) => { if (e[0].isIntersecting) { o.disconnect(); setTimeout(() => { last = performance.now(); raf = requestAnimationFrame(step); }, 1100); } }, { threshold: .5 }); o.observe(svg); }
+  const tick = (now) => { raf = 0; const dt = Math.min(now - last, 50) / 1000; last = now; clock += dt; draw(); if (playing && visible) raf = requestAnimationFrame(tick); };
+  const kick = () => { if (!raf && playing && visible) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+  const fit = () => { const n = innerWidth <= 760 ? TALL : WIDE; if (n !== L) { L = n; build(); } measure(); draw(); };
+
+  const pause = $('unionPause'), again = $('unionAgain'), label = () => { pause.textContent = playing ? 'Pause' : 'Play'; };
+  pause.addEventListener('click', () => { playing = !playing; label(); kick(); });
+  again.addEventListener('click', () => { clock = 0; playing = true; label(); kick(); });
+  sec.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const r = cv.getBoundingClientRect(); mouse = [e.clientX - r.left, e.clientY - r.top]; }); sec.addEventListener('pointerleave', () => { mouse = [-9999, -9999]; });
+  cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); G = null; sec.classList.remove('gl'); draw(); });
+  const start = async () => { G = await makeGL(); sec.classList.toggle('gl', !!G); fit(); };
+  cv.addEventListener('webglcontextrestored', start);
+  if (calm.matches) clock = 4.3 + BEAT * 6 + 1.1;   /* reduced motion: the finished picture, still */
+  label(); fit(); start(); new ResizeObserver(fit).observe(sec); if (document.fonts) document.fonts.ready.then(() => { build(); fit(); });
+  new IntersectionObserver((e) => { visible = e[0].intersectionRatio > (clock ? .02 : .45); kick(); }, { threshold: [0, .02, .2, .45, .5] }).observe(svg);
 })();
 
 /* ---------- one trial, four jobs: split between companies, or one line through all four ---------- */
