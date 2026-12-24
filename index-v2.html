@@ -94,8 +94,10 @@ h1 { font-size: clamp(2.9rem, min(6.2vw, 8.9svh), 6rem); line-height: 1; max-wid
 .hero .lede { margin-top: min(28px, 2.8svh); max-width: 37ch; color: #C6D4EA; }
 .hero .lede strong { color: #fff; font-weight: 600; }
 .hero-cta { display: flex; flex-wrap: wrap; gap: 14px; margin-top: min(34px, 3.4svh); }
-.scan { position: absolute; z-index: 1; top: -22px; bottom: -6px; left: calc(max((100vw - 1240px) / 2, var(--gutter)) + 556px); aspect-ratio: 1.17; background: url(assets/v2/echo.webp) center / 100% 100% no-repeat; }
-.scan canvas { width: 100%; height: 100%; }
+.scan { position: absolute; z-index: 1; top: -22px; bottom: -6px; left: calc(max((100vw - 1240px) / 2, var(--gutter)) + 556px); aspect-ratio: 1.17; background: url(assets/v2/heart.webp) center / 100% 100% no-repeat; }
+.scan canvas { width: 100%; height: 100%; transition: opacity .5s; } .scan canvas.wait { opacity: 0; }
+.scan .grab, #dots { cursor: grab; touch-action: pan-y; } .scan .grab:active, #dots:active { cursor: grabbing; }
+.ctl { display: flex; gap: 8px; } .open-heart { min-width: 112px; white-space: nowrap; } .open-heart[hidden] { display: none; }
 
 .console { position: relative; z-index: 3; border-top: 1px solid rgba(255,255,255,.14); background: var(--navy-deep); }
 .console-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px 32px; padding-block: 8px; }
@@ -110,7 +112,7 @@ h1 { font-size: clamp(2.9rem, min(6.2vw, 8.9svh), 6rem); line-height: 1; max-wid
 .trace canvas { width: 100%; height: 100%; }
 .trace input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
 .trace:focus-within { outline: 2px solid #fff; outline-offset: -3px; }
-.sim { color: #9DB1D1; font-size: .84rem; padding-block: 7px 10px; }
+.sim { color: #9DB1D1; font-size: .84rem; padding-block: 7px 10px; } .sim a { color: inherit; text-underline-offset: 2px; }
 
 /* ---------- section heads ---------- */
 .bar-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 22px 48px; margin-bottom: clamp(32px, 4vw, 56px); }
@@ -321,7 +323,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
   .hero .lede { max-width: 40ch; }
   .scan { position: relative; inset: auto; width: 112%; margin: 14px 0 -8px -6%; }
   .modes { overflow-x: auto; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scrollbar-width: none; grid-column: 1 / -1; }
-  .mode-say { grid-column: 1; grid-row: auto; min-height: 4.4em; }
+  .mode-say { grid-column: 1 / -1; grid-row: auto; min-height: 2.9em; } .ctl { grid-column: 1 / -1; }
   .trace { height: 112px; }
   .g-head { grid-template-columns: 1fr; } .g-head > :first-child, .g-phases .late { display: none; } .g-phases { font-size: .8rem; height: 32px; } .g-phases span { bottom: 8px; }
   .wide-only { display: none; } .narrow-only { display: inline; }
@@ -355,7 +357,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 @media (max-width: 520px) {
   .people { grid-template-columns: 1fr 1fr; gap: 34px 16px; }
   form { grid-template-columns: 1fr; }
-  .modes { justify-content: space-between; gap: 0; } .modes button { padding: 13px 9px; font-size: .92rem; }
+  .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; } .modes button { padding: 13px 9px; font-size: .92rem; }
   .g-phases .start { display: none; }
   .hero-cta .btn { width: 100%; }
 }
@@ -389,7 +391,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 <!-- ===================== HERO ===================== -->
 <section class="hero dark" aria-label="Introduction">
   <div class="hero-main">
-    <div class="scan"><canvas id="scan" role="img" aria-label="Simulated beating heart in four-chamber view"></canvas></div>
+    <div class="scan"><canvas id="scan" class="grab" role="img" aria-label="Simulated beating heart in 3D"></canvas></div>
     <div class="wrap">
       <div class="hero-copy">
         <h1>Driven by Science. Dedicated to <em>Heart</em>.</h1>
@@ -403,20 +405,21 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
   <div class="console" id="console">
     <div class="wrap console-row">
       <div class="modes" id="modes" role="group" aria-label="View the same heart by imaging modality">
-        <button type="button" data-m="0" aria-pressed="true">Echo</button>
+        <button type="button" data-m="5" aria-pressed="true">Heart</button>
+        <button type="button" data-m="0" aria-pressed="false">Echo</button>
         <button type="button" data-m="1" aria-pressed="false">Hemodynamics</button>
         <button type="button" data-m="2" aria-pressed="false">PET</button>
         <button type="button" data-m="3" aria-pressed="false">SPECT</button>
         <button type="button" data-m="4" aria-pressed="false">MUGA</button>
       </div>
-      <p class="mode-say" id="modeSay" aria-live="polite">Echo: red is flow toward the probe, blue is flow away.</p>
-      <button type="button" class="play" id="play">Pause</button>
+      <p class="mode-say" id="modeSay" aria-live="polite">An average healthy heart, built from CT scans. Drag to turn it.</p>
+      <div class="ctl"><button type="button" class="play open-heart" id="openHeart" hidden>See inside</button><button type="button" class="play" id="play">Pause</button></div>
     </div>
     <div class="trace">
       <canvas id="trace" aria-hidden="true"></canvas>
       <input type="range" id="scrub" min="0" max="1000" value="0" step="5" aria-label="Move through the cardiac cycle" />
     </div>
-    <div class="wrap"><p class="sim">Simulated heart, no patient data. Drag the trace.</p></div>
+    <div class="wrap"><p class="sim">Simulated motion and scans. Drag the trace. Heart shape adapted from <a href="https://doi.org/10.5281/zenodo.4593739">Rodero et al.</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p></div>
   </div>
 </section>
 
@@ -663,7 +666,10 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 
 <script>
 /* ============================================================
-   Heart renderer: one procedural four-chamber heart, five modalities.
+   One heart, six ways to see it.
+   Shape: average of a public CT cohort (Rodero et al., CC BY 4.0), finished in Blender with
+   great vessels, coronary arteries, valves and papillary muscles. The same chambers and the
+   same motion feed the 3D heart, echo, catheterization, PET, SPECT and MUGA.
    All timing derives from phase (0 = R wave, 1 = next R wave).
    ============================================================ */
 const CYCLE_MS = 860;
@@ -678,91 +684,77 @@ const contraction = (p) => {
 };
 const cardiac = (p) => ({
   c: contraction(p),
-  la: 0.93 + 0.15 * sst(0.05, 0.38, p) * (1 - 0.75 * sst(0.43, 0.60, p)) - 0.09 * bump(p, 0.89, 0.05),
+  kick: bump(p, 0.89, 0.05),
   mv: Math.max(sst(0.41, 0.46, p) * (1 - 0.55 * sst(0.54, 0.66, p)), 0) * (1 - sst(0.93, 0.985, p)) + 0.45 * bump(p, 0.87, 0.045),
+  sl: sst(0.075, 0.125, p) * (1 - sst(0.35, 0.39, p)),
   e: Math.max(bump(p, 0.50, 0.062), 0.72 * bump(p, 0.875, 0.045)),
   s: bump(p, 0.17, 0.085)
 });
 
-const VERT = `#version 300 es
-in vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }`;
+/* ---------- the heart file: mesh, motion field, chamber distances ---------- */
+let heartFile = null;
+const loadHeart = () => heartFile || (heartFile = (async () => {
+  if (!window.CCS_HEART) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'assets/v2/heart-data.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
+  const txt = atob(window.CCS_HEART), z = new Uint8Array(txt.length); window.CCS_HEART = '';
+  for (let i = 0; i < z.length; i++) z[i] = txt.charCodeAt(i);
+  const raw = new Uint8Array(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  const hl = new DataView(raw.buffer).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(raw.subarray(4, 4 + hl))); let o = 4 + hl;
+  for (const k in H) { const m = H[k]; if (!m.w) continue; const { w, c, n } = m, a = w === 2 ? new Uint16Array(n * c) : new Uint8Array(n * c);
+    for (let j = 0; j < c; j++) { let v = 0; for (let i = 0; i < n; i++) { if (w === 2) { const u = raw[o + i] | raw[o + n + i] << 8; v += u & 1 ? -(u + 1) / 2 : u / 2; } else v += raw[o + i]; a[i * c + j] = v; } o += n * w; }
+    m.a = a; }
+  const q = H.q, mm = (a) => { const f = new Float32Array(a.length); for (let i = 0; i < f.length; i++) f[i] = q.lo[i % 3] + a[i] * q.s; return f; };
+  H.mm = mm;
+  const D = H.disp, [dx, dy, dz] = D.dim;
+  /* where a point of the resting heart is after s of squeeze and k of atrial kick */
+  H.move = (p, s, k) => {
+    const g = [0, 1, 2].map((i) => Math.min(D.dim[i] - 1.001, Math.max(0, (p[i] - D.lo[i]) / D.h - .5))), b = g.map(Math.floor), f = g.map((v, i) => v - b[i]), r = [p[0], p[1], p[2]];
+    for (let c = 0; c < 8; c++) { const i = c & 1, j = c >> 1 & 1, l = c >> 2, w = (i ? f[0] : 1 - f[0]) * (j ? f[1] : 1 - f[1]) * (l ? f[2] : 1 - f[2]), e = (((b[2] + l) * dy + b[1] + j) * dx + b[0] + i) * 6; for (let n = 0; n < 3; n++) r[n] += w * ((D.a[e + n] - 128) * s + (D.a[e + n + 3] - 128) * k) * q.ds / 127; }
+    return r;
+  };
+  return H;
+})());
 
-const FRAG = `#version 300 es
-precision highp float;
-uniform vec2 uRes, uCen;
-uniform float uC, uLa, uMv, uE, uS, uT, uSeed, uOpen, uWipe, uHalf, uDop, uPh, uYaw;
-uniform int uFrom, uTo;
-out vec4 frag;
+/* ---------- small vector kit ---------- */
+const v3 = { dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], mad: (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k],
+  cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit: (a) => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; } };
+/* a camera is right, up and toward-the-viewer axes, a target, and half the height it takes in, in mm */
+const aim3 = (view, up, t, half) => { const v = v3.unit(view), r = v3.unit(v3.cross(up, v)); return { r, u: v3.cross(v, r), v, t, half }; };
+const orbit = (c, yaw, pitch = 0) => { const s = Math.sin(yaw), k = Math.cos(yaw); let v = [0, 1, 2].map((i) => c.v[i] * k + c.r[i] * s), r = [0, 1, 2].map((i) => c.r[i] * k - c.v[i] * s), u = c.u; if (pitch) { const a = Math.sin(pitch), b = Math.cos(pitch), v0 = v; v = v0.map((x, i) => x * b + u[i] * a); u = u.map((x, i) => x * b - v0[i] * a); } return { ...c, r, u, v }; };
+const toQ = (c) => { const [a, b, d] = [c.r, c.u, c.v], t = a[0] + b[1] + d[2]; let q;
+  if (t > 0) { const s = Math.sqrt(t + 1) * 2; q = [(b[2] - d[1]) / s, (d[0] - a[2]) / s, (a[1] - b[0]) / s, s / 4]; }
+  else if (a[0] > b[1] && a[0] > d[2]) { const s = Math.sqrt(1 + a[0] - b[1] - d[2]) * 2; q = [s / 4, (b[0] + a[1]) / s, (d[0] + a[2]) / s, (b[2] - d[1]) / s]; }
+  else if (b[1] > d[2]) { const s = Math.sqrt(1 + b[1] - a[0] - d[2]) * 2; q = [(b[0] + a[1]) / s, s / 4, (d[1] + b[2]) / s, (d[0] - a[2]) / s]; }
+  else { const s = Math.sqrt(1 + d[2] - a[0] - b[1]) * 2; q = [(d[0] + a[2]) / s, (d[1] + b[2]) / s, s / 4, (a[1] - b[0]) / s]; } return q; };
+const blendCam = (a, b, k) => { if (k <= 0) return a; if (k >= 1) return b; const p = toQ(a); let q = toQ(b), d = p[0] * q[0] + p[1] * q[1] + p[2] * q[2] + p[3] * q[3]; if (d < 0) { q = q.map((x) => -x); d = -d; } const th = Math.acos(Math.min(1, d)), s = Math.sin(th) || 1, w0 = th < 1e-3 ? 1 - k : Math.sin((1 - k) * th) / s, w1 = th < 1e-3 ? k : Math.sin(k * th) / s, [x, y, z, w] = p.map((v, i) => v * w0 + q[i] * w1);
+  return { r: [1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w)], u: [2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w)], v: [2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y)], t: a.t.map((v, i) => v + (b.t[i] - v) * k), half: a.half + (b.half - a.half) * k }; };
+const LENS = 5.2;   /* viewer distance in half-heights */
 
-const vec3 DEEP = vec3(.0196,.1020,.2392), MID = vec3(.1176,.2549,.5020),
-           RED = vec3(.9020,.2235,.2745), REDD = vec3(.7686,.1647,.2157),
-           PALE = vec3(.9098,.9412,.9804);
-
+/* ---------- shared shader text ---------- */
+const GLSL_HEAD = `#version 300 es
+precision highp float; precision highp int; precision highp sampler3D; precision highp sampler2D;
+`;
+const GLSL_WARP = `
+uniform sampler3D uD1, uD2; uniform vec3 uDlo, uDs; uniform float uC, uK;
+vec3 dd(vec3 p){ vec3 t=(p-uDlo)/uDs; return ((textureLod(uD1,t,0.).rgb*255.-128.)*uC+(textureLod(uD2,t,0.).rgb*255.-128.)*uK)*.15748; }
+vec3 rest(vec3 x){ vec3 p=x-dd(x); p=x-dd(p); return x-dd(p); }
+`;
+const GLSL_VOL = `
+uniform sampler3D uVol, uVol2; uniform vec3 uVlo, uVs;
+float past(vec3 r){ return length(max(abs((r-uVlo)/uVs-.5)-.488,0.)*uVs)*3.; }   /* nothing exists beyond the edge of the volume */
+vec4 pools(vec3 r){ return (textureLod(uVol,(r-uVlo)/uVs,0.)*255.-128.)*.075591+past(r); }   /* mm to: left ventricle, aorta, right side, left atrium */
+vec2 body(vec3 r){ vec2 t=textureLod(uVol2,(r-uVlo)/uVs,0.).rg; return vec2((t.r*255.-128.)*.075591+past(r), t.g); }
+`;
+const GLSL_NOISE = `
 float h21(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
 float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
   return mix(mix(h21(i),h21(i+vec2(1,0)),f.x), mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x), f.y); }
 float fbm(vec2 p){ return .5*vn(p)+.3*vn(p*2.03+7.1)+.2*vn(p*4.1+3.7); }
-mat2 rot(float a){ float s=sin(a), c=cos(a); return mat2(c,-s,s,c); }
-float ell(vec2 p, vec2 r){ float k0=length(p/r), k1=length(p/(r*r)); return k0*(k0-1.)/max(k1,1e-4); }
-float seg(vec2 p, vec2 a, vec2 b){ vec2 pa=p-a, ba=b-a; return length(pa-ba*clamp(dot(pa,ba)/dot(ba,ba),0.,1.)); }
-float inside(float d, float w){ return 1.-smoothstep(-w, w, d); }
-
-float smin(float a, float b, float k){ float t=clamp(.5+.5*(b-a)/k,0.,1.); return mix(b,a,t)-k*t*(1.-t); }
-float rbox(vec2 p, vec2 b, float r){ vec2 d=abs(p)-b+r; return length(max(d,0.))+min(max(d.x,d.y),0.)-r; }
-
-float leaf(vec2 q, vec2 a, float len, float dir, float op, float fl){
-  vec4 an = mix(vec4(.24,.12,.0,.34), vec4(.86,1.18,1.42,1.36), op); float d = 9.; vec2 p = a;
-  for (int i=0;i<4;i++){ float k = an[i]+fl*float(i); vec2 n = p+len*.25*vec2(dir*cos(k),sin(k)); d = min(d, seg(q,p,n)-.003*(1.-float(i)*.25)); p = n; }
-  return d;
-}
-
-struct Heart { float lv, epi, rv, rvo, lao, rao, cl, cr, mid, valve, pap, ymv; vec2 q; };
-
-Heart heartAt(vec2 p, float uC, float uLa, float uMv){
-  Heart h;
-  vec2 q = rot(.085-.040*uC)*(p-vec2(.005,0.)); h.q = q;
-  float ymv = -.15+.085*uC, ytv = -.17+.115*uC; h.ymv = ymv;
-  float S = .262*(1.-.33*uC), Se = .372-.014*uC, cy = ymv+.26;
-  vec2 l = q-vec2(.17, cy);
-  float up = step(0., l.y);
-  h.lv  = max(ell(l, vec2(S,  mix(.36,.70-.02*uC-cy, up))), ymv-q.y);
-  h.epi = max(ell(l, vec2(Se, mix(.43,.785-cy, up))), ymv-.02-q.y);
-  float Sm = .5*(S+Se);
-  h.mid = abs(ell(l, vec2(Sm, mix(.40,.742-.01*uC-cy, up))));
-  vec2 r = rot(.30)*(q-vec2(-.245, ytv+.19)); float ru = step(0., r.y);
-  float Rs = .31*(1.-.20*uC);
-  float rin = ell(r, vec2(Rs, mix(.36,.45-.03*uC,ru)));
-  float rou = ell(r, vec2(Rs+.042, mix(.40,.49-.03*uC,ru)));
-  h.rv  = max(max(rin, ytv-q.y), -h.epi);
-  h.rvo = max(max(rou, ytv-.012-q.y), -h.epi);
-  /* atria: broad at the annulus, narrower toward the pulmonary veins and cavae */
-  vec2 a = q-vec2(.200, ymv-.235), b = q-vec2(-.330, ytv-.225);
-  a.x -= .05*a.y; a.x *= 1.-.34*a.y; b.x *= 1.-.26*b.y; b.x += .06*b.y;
-  float la = rbox(a, vec2(.222,.262)*uLa, .175), ra = rbox(b, vec2(.232,.252)*uLa, .185);
-  h.lao = max(la-.030, q.y-ymv-.012);
-  h.rao = max(ra-.028, q.y-ytv-.012);
-  /* each side is one continuous blood pool through its valve */
-  h.cl = smin(h.lv, max(la, q.y-ymv-.03), .055);
-  h.cr = smin(h.rv, max(ra, q.y-ytv-.03), .055);
-  /* leaflets: hinge at the annulus and bend along their length, so the tips trail the flow */
-  float w = .72*S, op = clamp(uMv,0.,1.), fl = .045*sin(uT*31.)*op*uE;
-  float v = leaf(q, vec2(.17-w, ymv), w*1.20, 1., op, fl);
-  v = min(v, leaf(q, vec2(.17+w, ymv), w*.94, -1., op, -fl));
-  vec2 t1 = vec2(-.115, ytv), t2 = vec2(-.115-.36*(1.-.12*uC), ytv);
-  float tw = .5*(t1.x-t2.x);
-  v = min(v, leaf(q, t1, tw*.96, -1., op, fl));
-  v = min(v, leaf(q, t2, tw*1.14, 1., op, -fl));
-  h.valve = v;
-  /* papillary muscle, and the moderator band across the right ventricle */
-  float pm = ell(rot(.25)*(q-vec2(.17+S*.80, cy+.10)), vec2(.052,.125));
-  float mb = seg(q, vec2(-.150, ytv+.47), vec2(-.400+.05*uC, ytv+.37))-.020-.012*vn(q*22.);
-  h.pap = min(max(pm, h.lv), max(mb, h.rv));
-  return h;
-}
-
-Heart heart(vec2 p){ return heartAt(p, uC, uLa, uMv); }
-
-vec3 grey(float t){ return mix(DEEP, vec3(.955,.970,.992), clamp(t,0.,1.)); }
+float h31(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
+float n3(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); vec2 e=vec2(0,1);
+  return mix(mix(mix(h31(i),h31(i+e.yxx),f.x),mix(h31(i+e.xyx),h31(i+e.yyx),f.x),f.y), mix(mix(h31(i+e.xxy),h31(i+e.yxy),f.x),mix(h31(i+e.xyy),h31(i+e.yyy),f.x),f.y), f.z); }
+`;
+const GLSL_HEAT = `
+const vec3 DEEP = vec3(.0196,.1020,.2392), MID = vec3(.1176,.2549,.5020), RED = vec3(.9020,.2235,.2745), REDD = vec3(.7686,.1647,.2157), PALE = vec3(.9098,.9412,.9804);
 vec3 heat(float t){
   t = clamp(t,0.,1.);
   vec3 c = mix(DEEP, MID, smoothstep(0.,.34,t));
@@ -770,8 +762,131 @@ vec3 heat(float t){
   c = mix(c, RED, smoothstep(.50,.68,t));
   return mix(c, vec3(1.,.955,.94), smoothstep(.70,1.,t));
 }
+`;
+const GLSL_CAM = `
+uniform vec3 uR, uU, uV, uT0; uniform vec3 uLens;   /* distance, tangent of the half angle, aspect */
+vec4 project(vec3 p){ vec3 d=p-uT0; float z=uLens.x-dot(d,uV), n=uLens.x-170., f=uLens.x+170.; return vec4(dot(d,uR)/(uLens.y*uLens.z), dot(d,uU)/uLens.y, (f+n)/(f-n)*z-2.*f*n/(f-n), z); }
+`;
 
-/* ---------- echo ---------- */
+/* ---------- the 3D heart ---------- */
+const MESH_V = GLSL_HEAD + GLSL_WARP + GLSL_CAM + `
+in vec3 aP; in vec2 aN; in vec3 aC; in vec2 aA; in float aKind;
+uniform vec3 uQlo; uniform float uQs;
+out vec3 vW, vP, vN, vC; out vec2 vA; out float vK;
+vec3 oct(vec2 e){ e=(e-128.)/127.; vec3 n=vec3(e,1.-abs(e.x)-abs(e.y)); if(n.z<0.) n.xy=(1.-abs(n.yx))*vec2(n.x>=0.?1.:-1.,n.y>=0.?1.:-1.); return normalize(n); }
+void main(){
+  vec3 p=uQlo+aP*uQs, n=oct(aN); const vec2 e=vec2(3.,0.);
+  /* the surface turns with the squeeze as well as moving */
+  vec3 j=vec3(dot(dd(p+e.xyy)-dd(p-e.xyy),n),dot(dd(p+e.yxy)-dd(p-e.yxy),n),dot(dd(p+e.yyx)-dd(p-e.yyx),n))/6.;
+  vP=p; vW=p+dd(p); vN=normalize(n-j); vC=pow(aC/255.,vec3(2.2)); vA=aA/255.; vK=aKind; gl_Position=project(vW);
+}`;
+const VALVE_V = GLSL_HEAD + GLSL_CAM + `
+in vec3 aP, aO, aNa, aNb; in vec3 aD, aE; in float aKind; uniform vec3 uQlo; uniform float uQs, uC, uK, uLeaf;
+out vec3 vW, vP, vN, vC; out vec2 vA; out float vK;
+void main(){ vP=uQlo+aP*uQs; vW=mix(vP,uQlo+aO*uQs,uLeaf)+((aD-128.)*uC+(aE-128.)*uK)*.15748; vN=normalize(mix(aNa,aNb,uLeaf)+1e-4); vC=aKind>.5?vec3(.62,.44,.36):vec3(.60,.33,.265); vA=vec2(.55,.92); vK=3.; gl_Position=project(vW); }`;
+const MESH_F = GLSL_HEAD + GLSL_NOISE + `
+in vec3 vW, vP, vN, vC; in vec2 vA; in float vK; out vec4 frag;
+uniform vec3 uR, uU, uV, uT0; uniform vec3 uLens; uniform vec4 uCut; uniform float uOpen, uEdge, uHide; uniform int uPass;
+vec3 tone(vec3 c){ c*=.80; c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14); return pow(clamp(c,0.,1.),vec3(1./2.2)); }
+float ggx(float nh, float r){ float a=r*r, d=nh*nh*(a*a-1.)+1.; return a*a/(3.14159*d*d); }
+void main(){
+  float side=dot(vW,uCut.xyz)-uCut.w+uHide*step(length(vP.xy-vec2(21.5,70.)),15.);   /* the loose length of descending aorta slides out of view */
+  if (side>0.) discard;
+  if (uPass==1) { frag=vec4(0.); return; }
+  vec3 V=normalize(uT0+uV*uLens.x-vW), N=normalize(vN); if (dot(N,V)<0.) N=-N;
+  float artery=step(1.5,vK)*step(vK,2.5), inner=step(.5,vK)*step(vK,1.5), leafy=step(2.5,vK);
+  /* muscle grain runs obliquely around the ventricles; fine grain everywhere */
+  vec3 g=vec3(dot(vP,vec3(.62,.60,.50)),dot(vP,vec3(-.70,.71,.02)),dot(vP,vec3(-.35,-.36,.86)));
+  float fib=n3(g*vec3(.16,.95,1.15)), fine=n3(vP*1.5), broad=n3(vP*.17+3.), hgt=(fib*.55+fine*.25)*(1.-artery)*(1.-leafy*.7);
+  vec3 sx=dFdx(vW), sy=dFdy(vW), r1=cross(sy,N), r2=cross(N,sx); float det=dot(sx,r1);
+  vec3 grd=sign(det)*(dFdx(hgt)*r1+dFdy(hgt)*r2); float px=length(sx)+length(sy); N=normalize(abs(det)*N-grd*.30*(1.-.55*step(.30,vC.g))*smoothstep(1.4,.35,px));
+  float ao=mix(vA.x,vA.y,uOpen*mix(1.,.0,step(uOpen,.02))); ao=mix(ao,max(ao,.30),uOpen);
+  vec3 alb=vC*(.62+.38*fib*(1.-leafy)+.30*broad)*(1.+.12*(fine-.5)); alb=mix(vec3(dot(alb,vec3(.3,.5,.2))),alb,1.08);
+  vec3 K=normalize(-.52*uR+.68*uU+.72*uV), F=normalize(.92*uR+.10*uU+.55*uV), B=normalize(.55*uR+.55*uU-.62*uV), C=normalize(-.95*uR+.05*uU-.35*uV);
+  float nk=dot(N,K), nf=dot(N,F), nb=dot(N,B), nc=dot(N,C), nv=max(dot(N,V),.001), fr=pow(1.-nv,5.);
+  /* light that enters the tissue comes back redder, and wraps past the edge of shadow */
+  vec3 dif=vec3(1.,.95,.90)*1.72*max((nk+.22)/1.22,0.)*mix(vec3(1.,.55,.50),vec3(1.),smoothstep(-.1,.45,nk))+vec3(.52,.66,1.)*.36*max((nf+.35)/1.35,0.)+vec3(1.,.60,.52)*.42*max(nb,0.)+vec3(.34,.40,.70)*.20+vec3(1.,.62,.55)*.34*inner*uOpen;
+  float occ=mix(ao,1.,.10), bounce=pow(1.-ao,2.); vec3 c=alb*dif*occ+alb*vec3(.60,.10,.08)*bounce*.55;
+  vec3 hk=normalize(K+V), hf=normalize(F+V), refl=reflect(-V,N); float wet=mix(1.,1.5,inner)*mix(1.,.45,leafy), so=smoothstep(.02,.55,ao);
+  float sp=.045*ggx(max(dot(N,hk),0.),.42)*max(nk,0.)+.030*ggx(max(dot(N,hk),0.),.20)*max(nk,0.)+.020*ggx(max(dot(N,hf),0.),.34)*max(nf,0.);
+  float box=smoothstep(.72,.93,dot(refl,K))*.10+smoothstep(.60,.95,dot(refl,F))*.05; c+=(sp+box*(.35+fr))*wet*so*vec3(1.,.97,.95);
+  c+=(vec3(.40,.58,1.)*max(nc,0.)*1.1+vec3(1.,.62,.55)*max(nb,0.)*1.1)*pow(1.-nv,3.)*so*.9;
+  c=tone(c); c=mix(c,vec3(.98,.30,.34),uEdge*smoothstep(1.7,.2,-side));
+  frag=vec4(c,1.);
+}`;
+/* the flat face where the heart is cut: tissue read back from the chamber distances */
+const CAP_V = GLSL_HEAD + GLSL_CAM + `
+in vec2 a; uniform vec3 uCc, uCx, uCy; out vec3 vW; void main(){ vW=uCc+(uCx*a.x+uCy*a.y)*135.; gl_Position=project(vW); }`;
+const CAP_F = GLSL_HEAD + GLSL_NOISE + GLSL_WARP + GLSL_VOL + `
+in vec3 vW; out vec4 frag; uniform vec3 uR,uU,uV,uMVp,uAx,uTVp; uniform vec4 uCut; uniform float uEdge, uHide;
+vec3 tone(vec3 c){ c*=.80; c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14); return pow(clamp(c,0.,1.),vec3(1./2.2)); }
+void main(){
+  vec3 r=rest(vW); if (uHide>0. && length(r.xy-vec2(21.5,70.))<16.) discard; vec4 v=pools(r); float e=-body(r).x, b=min(min(v.x,v.y),min(v.z,v.w));
+  float base=dot(r-mix(uMVp,uTVp,smoothstep(-2.,8.,v.x-v.z)),uAx), atr=smoothstep(-1.,4.,base)*smoothstep(-.5,1.5,min(v.x,9.)-min(min(v.z,v.w),v.y)+3.);
+  /* muscle layers lie parallel to the chamber wall */
+  float lay=n3(vec3(min(v.x,9.)*1.15+n3(r*.16)*2.2, dot(r,vec3(.33,.10,.21)), dot(r,vec3(-.12,.30,.25)))), gr=n3(r*1.25), br=n3(r*.13);
+  vec3 m=mix(vec3(.335,.036,.034),vec3(.40,.085,.072),atr); m*=.70+.42*lay+.22*br+.10*gr;
+  float ves=smoothstep(3.6,2.2,v.y)*smoothstep(2.,5.,min(v.x,v.z)); m=mix(m,vec3(.62,.24,.19)*(.85+.3*gr),ves);
+  m=mix(m,vec3(.60,.20,.165),smoothstep(1.5,.1,b)*.85);
+  m=mix(m,vec3(.66,.42,.33)*(.75+.5*gr),smoothstep(1.5,.4,e+(br-.5)*2.6)*(1.-ves)*smoothstep(3.,5.,b)*.28);
+  vec3 N=uCut.xyz, K=normalize(-.52*uR+.68*uU+.72*uV); float w=.86+.28*max(dot(N,K),0.);
+  vec3 c=m*w*1.52+.012*smoothstep(.62,.9,gr);
+  c=tone(c); c=mix(c,vec3(.98,.30,.34),uEdge*.35); frag=vec4(c,1.);
+}`;
+
+/* ---------- SPECT: inner wall in color, outer wall as a wire mesh ---------- */
+const GRID_V = GLSL_HEAD + GLSL_WARP + GLSL_CAM + `
+in vec3 aP, aN; in vec2 aT; out vec3 vW, vN; out vec2 vT; void main(){ vW=aP+dd(aP); vN=aN; vT=aT; gl_Position=project(vW); }`;
+const GRID_F = GLSL_HEAD + GLSL_NOISE + GLSL_HEAT + `
+in vec3 vW, vN; in vec2 vT; out vec4 frag; uniform int uPart; uniform vec3 uR,uU,uV,uT0,uLens; uniform float uC;
+float uptake(float an, float z){ float u=.93+.05*sin(an*2.+1.)+.04*sin(an*3.-z*5.)-.08*smoothstep(.30,.0,z); float da=abs(mod(an-1.72+3.14159,6.28318)-3.14159); return u-.66*exp(-da*da/.42-pow((z-.40)/.24,2.)); }
+void main(){
+  vec3 V=normalize(uT0+uV*uLens.x-vW), N=normalize(vN); float f=dot(N,V); if (f<0.) N=-N;
+  if (uPart==0) { float an=vT.x*6.28318-3.14159; const float na=26., nz=11.; vec2 t=vec2(floor(vT.x*na),floor(vT.y*nz)); float qa=(t.x+.5)/na*6.28318-3.14159, qz=(t.y+.5)/nz;
+    float u=mix(uptake(an,vT.y), uptake(qa,qz)+(h21(t+3.)-.5)*.09, .66)*(.90+.08*uC); vec3 L=normalize(-.35*uR+.6*uU+.75*uV); float li=.50+.62*max(dot(N,L),0.);
+    vec3 c=heat(u)*li+PALE*pow(1.-abs(f),3.)*.22; frag=vec4(c,1.); return; }
+  vec2 n=uPart==1?vec2(24.,10.):vec2(15.,9.), g=vT*n, w=fwidth(g), d=abs(fract(g-.5)-.5)/max(w,1e-4); if (uPart==1) d.x=mix(9.,d.x,smoothstep(.05,.12,vT.y)); float l=1.-smoothstep(.55,1.55,min(d.x,d.y));
+  float a=l*(uPart==1?(f>0.?.62:.20):(f>0.?.42:.16)); if (a<.01) discard; frag=vec4((uPart==1?vec3(1.):vec3(.56,.69,.90))*a,a);
+}`;
+
+/* ---------- looking through the chambers: contrast, tracer and labeled blood, summed along each ray ---------- */
+const RAY_F = GLSL_HEAD + GLSL_NOISE + GLSL_WARP + GLSL_VOL + GLSL_HEAT + `
+out vec4 frag; uniform vec2 uRes; uniform vec3 uR,uU,uV,uT0,uLens; uniform vec4 uCut; uniform int uMode; uniform float uPh, uT;
+/* how far along the aorta a point lies: up the root, over the arch, down the back */
+float along(vec3 p){ float s=p.y<8.?p.z-26.:p.y<46.?71.+(p.y-8.)*1.25:119.+(94.-p.z); return p.z>101.?max(71.,71.+(p.y-8.)*1.25)+(p.z-101.):s; }
+void main(){
+  vec2 s=(gl_FragCoord.xy/uRes*2.-1.)*vec2(uLens.z,1.)*uLens.y; vec3 ro=uT0+uV*uLens.x, rd=normalize(uR*s.x+uU*s.y-uV);
+  float j=h21(gl_FragCoord.xy+floor(uT*20.)*vec2(17.,31.));
+  if (uMode==2) {
+    float tr=1.; const float dt=2.5; vec3 acc=vec3(0.);
+    for (int i=0;i<60;i++){ vec3 x=ro+rd*(uLens.x-76.+(float(i)+j)*dt); if (dot(x,uCut.xyz)>uCut.w) continue; vec3 r=rest(x); float A=body(r).y*(1.02+.26*uC); if (A<.05) continue;
+      float k=1.-exp(-(A*A*A*.40+A*A*.035)*dt); float far=clamp((uCut.w-dot(x,uCut.xyz))/46.,0.,1.); acc+=tr*k*heat((.12+A*.80)*mix(1.02,.56,far))*mix(1.06,.86,far); tr*=1.-k; if (tr<.02) break; }
+    frag=vec4(acc,1.-tr); return;
+  }
+  const float dt=3.2; vec4 a=vec4(0.); float soft=uMode==4?4.6:.9, head=16.+430.*(uPh-.07);
+  for (int i=0;i<60;i++){ vec3 x=ro+rd*(uLens.x-96.+(float(i)+j)*dt), r=rest(x); vec4 v=pools(r);
+    float lv=smoothstep(soft,-soft,v.x);
+    if (uMode==4) { a.x+=lv; a.y+=smoothstep(soft,-soft,min(v.z,min(v.y,v.w)))*smoothstep(80.,48.,length(vec2(dot(x-uT0,uR),x.z-14.))); a.z+=smoothstep(soft,-soft,pools(x).x); }
+    else { float w=n3(r*.085+vec3(0.,uT*.5,-uT*.7))*.65+n3(r*.21-vec3(uT*.8,0.,uT*.6))*.35; a.x+=lv*(.50+.95*w);
+      float s2=along(r); a.y+=smoothstep(soft,-soft,v.y)*smoothstep(head+8.,head-34.,s2)*smoothstep(.06,.13,uPh)*(1.-smoothstep(.36+.0016*s2,.66+.0022*s2,uPh))*(.7+.6*w); a.z+=smoothstep(1.5,-1.5,body(r).x); a.w+=smoothstep(soft,-soft,pools(x).x); } }
+  frag=uMode==4 ? vec4(a.xyz*dt/vec3(82.,118.,82.),1.) : a*dt/vec4(95.,60.,170.,82.);
+}`;
+
+/* ---------- final picture ---------- */
+const VERT = `#version 300 es
+in vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }`;
+const LOOK_F = GLSL_HEAD + GLSL_NOISE + GLSL_WARP + GLSL_VOL + GLSL_HEAT + `
+uniform vec2 uRes, uCen; uniform float uE, uS, uT, uSeed, uOpen, uWipe, uHalf, uDop, uMm, uYm, uYt; uniform int uFrom, uTo;
+uniform vec2 uQM, uA2, uB2; uniform vec3 uMVp, uA3, uB3; uniform vec2 uLf[20]; uniform vec2 uCa[40];
+uniform sampler2D uTx[6]; uniform sampler2D uRib;
+out vec4 frag;
+float seg(vec2 p, vec2 a, vec2 b){ vec2 pa=p-a, ba=b-a; return length(pa-ba*clamp(dot(pa,ba)/dot(ba,ba),0.,1.)); }
+float inside(float d, float w){ return 1.-smoothstep(-w, w, d); }
+vec3 grey(float t){ return mix(DEEP, vec3(.955,.970,.992), clamp(t,0.,1.)); }
+float vig(vec2 p){ return 1.-smoothstep(.80,1.10,length(p*vec2(.86,.98)-vec2(.0,-.02))); }
+vec3 halo(vec2 p, float k){ return mix(DEEP, MID, k*(1.-smoothstep(.05,1.05,length(p*vec2(.86,.98))))); }
+
+/* ---------- echo: the four-chamber slice of the same heart ---------- */
 vec3 echo(vec2 p){
   vec2 O = vec2(.03, 1.03), v = p-O;
   float r = length(v), th = atan(v.x, -v.y), HA = .665*uOpen;
@@ -782,29 +897,27 @@ vec3 echo(vec2 p){
     float off = (th-.665)*r;
     tick = step(.012, off)*step(off, mix(.026,.044, step(abs(mod(floor(along+.5),5.)),.5)))*step(dl,.0022)*step(.2,r)*step(r,1.95)*uOpen; }
   if (mask <= 0.) return mix(DEEP, PALE, tick*.45);
-  Heart h = heart(p); vec2 q = h.q;
-  /* sample speckle in tissue coordinates so it travels with the wall */
-  float near = smoothstep(.55,.20,abs(q.x-.17));
-  vec2 m = vec2(.17+(q.x-.17)*(1.+.30*uC*near*step(h.epi,.03)), q.y-.085*uC*smoothstep(.72,-.12,q.y));
+  vec2 q0 = p-uQM; vec3 x = uMVp+uMm*(dot(q0,uA2)*uA3+dot(q0,uB2)*uB3), rs = rest(x); vec4 V = pools(rs)/uMm; float env = body(rs).x/uMm;
+  float cl = min(V.x,V.w), cr = V.z, cav = min(min(cl,cr),V.y);
+  /* speckle belongs to the tissue, so it travels with the wall */
+  vec3 dr = rs-uMVp; vec2 m = uQM+(dot(dr,uA3)*uA2+dot(dr,uB3)*uB2)/uMm;
   vec2 mv = m-O; float mr = length(mv), mt = atan(mv.x,-mv.y);
   float s1 = vn(vec2(mt*84., mr*150.)+uSeed), s2 = vn(vec2(mt*150., mr*265.)+uSeed*1.7+floor(uT*11.)*.37);
   float sp = pow(.62*s1+.38*s2, 2.1)*3.1;
-  float cav = min(h.cl,h.cr);
-  float wallLV = max(h.epi,-h.lv);
-  float wall = min(max(wallLV,-h.cl), min(max(h.rvo,-h.cr), min(max(h.lao,-h.cl), max(h.rao,-h.cr))));
+  float wall = inside(env,.008)*(1.-inside(cav,.008));
   float haze = .10+.24*fbm(p*3.1+uSeed)*(1.-.45*smoothstep(.4,1.9,r));
-  float T = mix(haze, .040+.075*smoothstep(.75,.1,r)+.030*fbm(q*6.+uT*.6), inside(cav,.012));
-  T = mix(T, .33+.10*fbm(m*7.), inside(wall,.008));
-  T = max(T, .34*inside(h.pap,.016));
+  float T = mix(haze, .33+.12*fbm(m*7.), wall);
+  T = mix(T, .040+.075*smoothstep(.75,.1,r)+.030*fbm(p*6.+uT*.6), inside(cav,.010));
   /* specular return is strongest where the border faces the beam */
   vec2 bd = v/r;
-  vec2 g = vec2(dFdx(h.epi), dFdy(h.epi)); float fe = abs(dot(normalize(g+1e-6), bd));
+  vec2 g = vec2(dFdx(env), dFdy(env)); float fe = abs(dot(normalize(g+1e-6), bd));
   vec2 g2 = vec2(dFdx(cav), dFdy(cav)); float fc = abs(dot(normalize(g2+1e-6), bd));
-  T += .62*exp(-pow((h.epi-.006)/.013,2.))*(.25+.85*fe)*(1.-inside(cav-.02,.012));
-  T += .34*exp(-pow((cav-.006)/.010,2.))*(.20+.90*fc);
-  /* thin fossa ovalis: the classic mid-septal dropout */
-  T *= 1.-.55*exp(-pow((q.x+.065)/.05,2.))*exp(-pow((q.y-h.ymv+.25)/.07,2.));
-  T = max(T, .95*(1.-smoothstep(.006,.017,h.valve)));
+  T += .60*exp(-pow((env-.004)/.013,2.))*(.25+.85*fe)*(1.-inside(cav-.02,.012));
+  T += .36*exp(-pow((cav-.006)/.010,2.))*(.20+.90*fc);
+  /* the thin wall between the atria often drops out */
+  T *= 1.-.45*exp(-pow((V.w-cr)/.03,2.))*exp(-pow((V.w+cr-.03)/.05,2.));
+  float lf = 9.; for (int i=0;i<4;i++) for (int k=0;k<4;k++) lf = min(lf, seg(p,uLf[i*5+k],uLf[i*5+k+1])-.0025*(1.-float(k)*.22));
+  T = max(T, .95*(1.-smoothstep(.006,.017,lf)));
   T += .22*exp(-pow((r-.12)/.06,2.));
   float edge = 1.-.55*smoothstep(.36,.66,abs(th));
   float drop = 1.-.35*smoothstep(.12,.0,abs(th-.27))*smoothstep(.5,.9,r);
@@ -812,212 +925,87 @@ vec3 echo(vec2 p){
   I *= 1.-.32*smoothstep(1.2,1.95,r);
   vec3 col = grey(I);
   /* color flow: inflow moves toward the probe, so it reads red; outflow reads blue */
-  float bl = inside(cav,.006);
-  float y = q.y-h.ymv;
-  float n = .52+.95*fbm(vec2(q.x*17., q.y*10.-uT*5.5));
-  float wj = y>0. ? mix(.082,.165,smoothstep(0.,.42,y)) : mix(.082,.19,smoothstep(0.,-.30,y));
-  float len = .14+.56*uE;
-  float jet = uE*exp(-pow((q.x-.185-.16*max(y,0.))/wj,2.))*smoothstep(-.40,-.02,y)*(1.-smoothstep(len*.45,len,y));
-  float wt = y>0. ? .085+.10*y : .085-.28*y;
-  float jt = .66*uE*exp(-pow((q.x+.29-.10*y)/wt,2.))*smoothstep(-.34,-.03,y)*(1.-smoothstep(len*.30,len*.72,y));
-  float V = max(jet,jt)*n*uDop;
-  float fr = smoothstep(.19,.27,V)*bl;
-  vec3 rc = mix(REDD*.82, RED, smoothstep(.22,.52,V)); rc = mix(rc, vec3(1.,.82,.78), smoothstep(.66,1.10,V));
-  col = mix(col, rc*(.62+.55*s1), fr*.58);
-  float B = uS*exp(-pow((q.x-.045)/.105,2.))*exp(-pow((y-.18)/.21,2.))*n*uDop;
-  float fb = smoothstep(.24,.33,B)*bl;
-  col = mix(col, mix(vec3(.14,.33,.70), vec3(.64,.80,.98), smoothstep(.4,1.,B))*(.62+.55*s1), fb*.55);
+  float bl = inside(cav,.006), y = p.y-uYm, yt = p.y-uYt;
+  float n = .52+.95*fbm(vec2(p.x*17., p.y*10.-uT*5.5));
+  float wj = y>0. ? mix(.082,.165,smoothstep(0.,.42,y)) : mix(.082,.19,smoothstep(0.,-.30,y)), len = .14+.56*uE;
+  float jet = uE*exp(-pow((p.x-.190-.16*max(y,0.))/wj,2.))*smoothstep(-.40,-.02,y)*(1.-smoothstep(len*.45,len,y));
+  float wt = yt>0. ? .095+.10*yt : .095-.28*yt;
+  float jt = .66*uE*exp(-pow((p.x+.29+.10*yt)/wt,2.))*smoothstep(-.34,-.03,yt)*(1.-smoothstep(len*.30,len*.72,yt));
+  float J = max(jet,jt)*n*uDop, fr = smoothstep(.19,.27,J)*bl;
+  vec3 rc = mix(REDD*.82, RED, smoothstep(.22,.52,J)); rc = mix(rc, vec3(1.,.82,.78), smoothstep(.66,1.10,J));
+  col = mix(col, rc*(.62+.55*s1), fr*.55);
+  float B = uS*exp(-pow((p.x-.055)/.105,2.))*exp(-pow((y-.18)/.21,2.))*n*uDop, fb = smoothstep(.24,.33,B)*bl;
+  col = mix(col, mix(vec3(.14,.33,.70), vec3(.64,.80,.98), smoothstep(.4,1.,B))*(.62+.55*s1), fb*.52);
   col = mix(DEEP, col, mask);
   return mix(col, PALE, tick*.45);
 }
 
-float vig(vec2 p){ return 1.-smoothstep(.80,1.10,length(p*vec2(.86,.98)-vec2(.0,-.02))); }
-
-/* ---------- PET and SPECT: the left ventricle as a cup in three dimensions, turning slowly ---------- */
-vec2 frame3(vec2 p){ return (p-vec2(.02,-.09))/1.24+vec2(-.03,.13); }
-void view(vec2 p, out vec3 o, out vec3 d){
-  float a = .15+.85*sin(uT*.55-.4)+uYaw, t = -.40, sa=sin(a), ca=cos(a), st=sin(t), ct=cos(t);
-  vec3 v = vec3(p.x-.03, p.y-.13, 1.5), w = vec3(0.,0.,-1.);
-  v = vec3(v.x, ct*v.y-st*v.z, st*v.y+ct*v.z); w = vec3(0., -st*w.z, ct*w.z);
-  o = vec3(ca*v.x+sa*v.z-.13, v.y+.13, -sa*v.x+ca*v.z); d = vec3(sa*w.z, w.y, ca*w.z);
-}
-/* tracer uptake over the wall: ang runs around the cup, f from 0 at the apex to 1 at the base */
-float uptake(float ang, float f, float hole){
-  float u = .93+.05*sin(ang*2.+1.)+.04*sin(ang*3.-f*5.);
-  u -= .10*smoothstep(.30,.0,f);
-  float da = abs(mod(ang-1.15+3.14159,6.28318)-3.14159);
-  return u-hole*exp(-da*da/.30-pow((f-.56)/.22,2.));
-}
-float ell3(vec3 p, vec3 r){ float k0=length(p/r), k1=length(p/(r*r)); return k0*(k0-1.)/max(k1,1e-4); }
-
-vec3 pet(vec2 p){
-  float hz = 1.-smoothstep(.45,1.0,length(p*vec2(.86,.98)-vec2(0.,.06)));
-  vec3 bg = mix(DEEP, MID, hz*(.10+.12*fbm(p*5.+floor(uT*6.)*.13)));
-  p = frame3(p);
-  if (length((p-vec2(-.02,.16))*vec2(1.,.92)) > .84) return bg;
-  vec3 o, d; view(p,o,d);
-  float ymv=-.15+.085*uC, ytv=-.17+.115*uC, S=.262*(1.-.33*uC), Se=.372-.014*uC, cy=ymv+.26, Sm=.5*(S+Se), top=.742-.01*uC-cy;
-  float sg = .046+.016*uC, tr = 1., dt = .84/56.; vec3 acc = vec3(0.);
-  float j = h21(gl_FragCoord.xy+floor(uT*24.)*vec2(17.,31.));
-  for (int i=0;i<56;i++){
-    float t = 1.455+(float(i)+j)*dt; vec3 l = o+d*t;
-    vec3 c = l-vec3(0.,cy,0.); float up = step(0.,c.y), ry = mix(.40,top,up);
-    float m = ell3(c, vec3(Sm,ry,Sm)), f = acos(clamp(c.y/.55,-1.,1.))/2.2;
-    float A = exp(-m*m/(sg*sg))*smoothstep(ymv-.04,ymv+.05,l.y)*uptake(atan(l.z,l.x),f,.34)*(.80+.26*uC);
-    vec3 b = l-vec3(-.415,ytv+.19,0.); b.xy = rot(.30)*b.xy;
-    float rv = ell3(b, vec3(.33,mix(.38,.47,step(0.,b.y)),.31)), ep = ell3(c, vec3(Se+.03,ry+.05,Se+.03));
-    float R = exp(-rv*rv/.0011)*smoothstep(-.01,.05,ep)*smoothstep(ytv-.03,ytv+.05,l.y)*.56;
-    float V = max(A,R), k = 1.-exp(-(V*V*19.+V*.8)*dt*1.9), front = mix(1.12,.40,smoothstep(1.47,1.95,t));
-    acc += tr*k*heat(V*.98)*front; tr *= 1.-k;
-    if (tr < .03) break;
-  }
-  return acc+bg*tr;
-}
-
-vec2 roots(vec3 o, vec3 d, vec3 r){ vec3 a=o/r, b=d/r; float A=dot(b,b), B=dot(a,b), D=B*B-A*(dot(a,a)-1.); if (D<0.) return vec2(-1.); D=sqrt(D); return vec2(-B-D,-B+D)/A; }
-/* wire mesh on a cup: x is what lies in front of depth tz, y is what lies behind it */
-vec2 wire(vec3 o, vec3 d, vec3 r, float rl, float yb, float tz, vec3 cut, float nLon){
-  vec2 L = vec2(0.);
-  for (int h=0;h<2;h++){ vec3 rr = h==0 ? r : vec3(r.x,rl,r.z); vec2 t = roots(o,d,rr);
-    for (int k=0;k<2;k++){ float tt = k==0?t.x:t.y; if (tt<=0.) continue; vec3 l=o+d*tt; if ((h==0)!=(l.y>=0.) || l.y<yb) continue;
-      if (cut.x>0. && length((l-vec3(.415*cos(.30),0.,0.))/vec3(cut.x,cut.y,cut.x))<1.) continue;
-      float a = atan(l.z,l.x)*nLon/6.28318, e = acos(clamp(l.y/rr.y,-1.,1.))*5.5;
-      float da = abs(fract(a)-.5), de = abs(fract(e)-.5);
-      float D = min((.5-da)*6.28318/nLon*length(l.xz), (.5-de)/5.5*.42);
-      float ln = 1.-smoothstep(.0022,.0062,D); if (tt<tz) L.x=max(L.x,ln); else L.y=max(L.y,ln); } }
-  return L;
-}
-vec3 spect(vec2 p){
-  float hz = 1.-smoothstep(.45,1.0,length(p*vec2(.86,.98)-vec2(0.,.06)));
-  float g = .04; vec2 cell = floor(p/g);
-  vec3 bg = mix(DEEP, MID, hz*(.08+.16*mix(h21(cell+floor(uT*4.)), h21(cell+floor(uT*4.)+1.), fract(uT*4.))));
-  p = frame3(p);
-  if (length((p-vec2(-.02,.16))*vec2(1.,.92)) > .88) return bg;
-  vec3 o, d; view(p,o,d);
-  float ymv=-.15+.085*uC, ytv=-.17+.115*uC, cy=ymv+.26, S=.300*(1.-.36*uC), Se=.392-.014*uC, top=.715-.03*uC-cy;
-  vec3 oc = o-vec3(0.,cy,0.); float yb = ymv-cy, tn = 99., back = 0.; vec3 hit = vec3(0.), nr = vec3(0.);
-  for (int h=0;h<2;h++){ vec3 r = vec3(S,h==0?top:.38,S); vec2 t = roots(oc,d,r);
-    for (int k=0;k<2;k++){ float tt = k==0?t.x:t.y; if (tt<=0.||tt>=tn) continue; vec3 l=oc+d*tt; if ((h==0)!=(l.y>=0.) || l.y<yb) continue; tn=tt; hit=l; nr=normalize(l/(r*r)); back=float(k); } }
-  vec3 col = bg;
-  if (tn < 90.){
-    float a = atan(hit.z,hit.x), f = acos(clamp(hit.y/(hit.y>0.?top:.38),-1.,1.))/2.2;
-    float na=26., nf=12., qa=(floor(a*na/6.28318)+.5)*6.28318/na, qf=(floor(f*nf)+.5)/nf;
-    float u = mix(uptake(a,f,.68), uptake(qa,qf,.68)+(h21(vec2(floor(a*na/6.28318),floor(f*nf)))-.5)*.10, .72)*(.80+.22*uC);
-    vec3 n = back>.5 ? -nr : nr; vec3 ld = normalize(-d*.8+vec3(0.,.55,0.)); float li = .42+.68*max(dot(n,ld),0.);
-    float rim = pow(1.-abs(dot(n,d)),3.);
-    col = heat(u)*li*(back>.5?.62:1.)+PALE*rim*.16;
-    col = mix(bg, col, .97);
-  }
-  vec2 e = wire(oc, d, vec3(Se,.785-cy,Se), .43, ymv-.02-cy, tn, vec3(0.), 24.);
-  vec3 ob = o-vec3(-.415,ytv+.19,0.); ob.xy = rot(.30)*ob.xy; vec3 db = d; db.xy = rot(.30)*db.xy;
-  vec2 w = wire(ob, db, vec3(.34*(1.-.16*uC),.48-.03*uC,.31), .39, -.235, tn, vec3(Se,.62,0.), 20.);
-  float seen = tn<90. ? 0. : 1.;
-  col = mix(col, vec3(.56,.69,.90), w.y*.20*seen+w.x*.34);
-  col = mix(col, PALE, e.y*.26*seen); col = mix(col, vec3(1.), e.x*.50);
-  return col;
-}
-
-/* ---------- MUGA: labeled blood pool, few counts, coarse pixels ---------- */
-float outline(float d, float w){ return 1.-smoothstep(w*.45,w,abs(d)); }
-vec3 muga(vec2 p){
-  float g=.044; vec2 cell = floor(p/g), pp = mix(p, (cell+.5)*g, .46);
-  Heart h = heart(pp); vec2 q = h.q;
-  /* counts follow the depth of blood under each pixel, so they peak mid-chamber */
-  float lv = smoothstep(.110,-.245+.07*uC,h.lv)*mix(.93,.66,uC), rv = smoothstep(.110,-.200+.06*uC,h.rv)*mix(.82,.60,uC);
-  float at = smoothstep(.130,-.230,min(h.cl,h.cr))*mix(.44,.62,uC);
-  float A = sqrt(lv*lv+rv*rv+.55*at*at), tt = uT*4.;
-  A *= .92+.16*mix(vn(q*7.+floor(tt)*.31), vn(q*7.+floor(tt)*.31+.31), fract(tt));
-  float body = 1.-smoothstep(.50,1.05,length(p*vec2(.86,.98)));
-  A += body*.12*(.55+.9*fbm(p*3.8+tt*.05));
-  A += (mix(h21(cell+floor(tt)), h21(cell+floor(tt)+1.), fract(tt))-.5)*.05*body;
-  vec3 col = mix(DEEP, heat(A), 1.-smoothstep(.86,1.12,length(p*vec2(.86,.98))));
-  /* the region drawn around the ventricle: full outline stays, live outline moves with the beat */
-  Heart f = heartAt(p,0.,.93,0.), n = heart(p);
-  float dash = step(.42, fract(atan(f.q.y-.11,f.q.x-.17)*7.6394));
-  col = mix(col, PALE, outline(f.lv-.022,.0080)*dash*.75);
-  return mix(col, vec3(1.), outline(n.lv-.022,.0090)*.95);
-}
-
-/* ---------- catheterization ---------- */
-vec2 bz(vec2 a, vec2 b, vec2 c, float t){ return mix(mix(a,b,t), mix(b,c,t), t); }
-vec3 hemo(vec2 p){
-  Heart h = heart(p); vec2 q = h.q;
-  float T = .115+.09*fbm(p*2.2), br = .012*sin(uT*1.5);
-  for (int i=0;i<5;i++){ float fi=float(i); float ry = p.y+br-(.86-fi*.46)+.30*p.x*p.x*(p.x>0.?1.:.9)-.10*abs(p.x);
-    T += .036*(smoothstep(.090,.050,abs(ry))+.8*smoothstep(.016,.0,abs(abs(ry)-.07))); }
-  float sx = p.x+.12; T += .040*smoothstep(.20,.16,abs(sx))*(1.-.45*smoothstep(.035,.02,abs(fract(p.y*3.1)-.5)));
-  float sil = min(min(h.epi,h.rvo),min(h.lao,h.rao));
-  T += .070*inside(sil,.035);
-  /* contrast leaves through the aortic root with each beat and thins as it runs on */
-  float ao = 9., al = 0.; vec2 pa = vec2(.045,h.ymv+.02);
-  for (int i=1;i<=9;i++){ float k=float(i)/9.; vec2 n = bz(vec2(.045,h.ymv+.02), vec2(.015,-.46), vec2(-.20,-.98), k); float ds = seg(q,pa,n); if (ds<ao){ ao=ds; al=k-.1111+.1111*clamp(dot(q-pa,n-pa)/dot(n-pa,n-pa),0.,1.); } pa=n; }
-  float head = 1.25*smoothstep(.07,.36,uPh), bol = smoothstep(head+.02,head-.16,al)*smoothstep(.05,.13,uPh)*(1.-smoothstep(.34+.30*al,.62+.36*al,uPh));
-  float tube = inside(ao-(.066+.016*exp(-pow((al-.10)/.07,2.))+.006*bol), .012);
-  float stir = fbm(q*vec2(9.,7.)+vec2(uT*.4,uT*2.2));
-  T += tube*(.05+bol*(.36+.40*stir)*(1.-.35*al));
-  /* inside the ventricle it swirls, and clear blood from the atrium washes it out from the valve up */
-  vec2 wq = vec2(fbm(q*4.2+vec2(0.,uT*.55)), fbm(q*4.2+vec2(7.3,-uT*.47)))-.5;
-  float fill = .50+.62*fbm(q*vec2(6.,5.)+wq*3.4+vec2(0.,uT*.5));
-  float y = q.y-h.ymv, len = .10+.60*uE;
-  float jet = uE*exp(-pow((q.x-.195+.22*wq.x+.10*y)/(.060+.16*max(y,0.)),2.))*(1.-smoothstep(len*.55,len,y+.16*wq.y));
-  float dens = mix(.60,.86,uC)*(1.-.62*jet);
-  T = mix(T, dens*fill+.19-.10*jet, inside(h.lv,.018)*.95);
-  T = mix(T, .40, inside(h.pap,.016)*.5*inside(h.lv,.01));
-  T += .16*outline(h.lv+.004,.012);
-  Heart f = heartAt(p,0.,.93,0.);
-  T = mix(T, .86, outline(f.lv-.012,.0062)*step(.42,fract(atan(f.q.y-.11,f.q.x-.17)*7.6394))*.62*step(0.,f.q.y-f.ymv+.02));
-  /* transseptal catheter: up through the right atrium, across the septum, through the mitral valve */
-  float d = 9.; vec2 P;
-  vec2 a0=vec2(-.44,-1.15), a1=vec2(-.42,-.62), a2=vec2(-.045,-.47);
-  vec2 b1=vec2(.20+.02*uC,-.40), b2=vec2(.165-.012*uC+.010*sin(uT*7.)*uE,.12+.045*uC);
-  vec2 pr = a0;
-  for (int i=1;i<=10;i++){ P=bz(a0,a1,a2,float(i)/10.); d=min(d,seg(q,pr,P)); pr=P; }
-  for (int i=1;i<=10;i++){ P=bz(a2,b1,b2,float(i)/10.); d=min(d,seg(q,pr,P)); pr=P; }
-  vec2 cc = b2+vec2(.045,.0); float tip = 9.;
-  for (int i=1;i<=12;i++){ float an = 3.14159-float(i)/12.*5.3; P = cc+.045*vec2(cos(an),sin(an)); d=min(d,seg(q,pr,P)); pr=P; }
-  tip = length(q-pr);
-  T = mix(T, .06, 1.-smoothstep(.010,.017,d));
-  T = mix(T, .97, 1.-smoothstep(.004,.009,d));
-  T += (h21(floor(gl_FragCoord.xy*.6)+floor(uT*14.))-.5)*.055;
+/* ---------- catheterization: contrast in the ventricle and aorta, over a chest X-ray ---------- */
+float iso(float v, float t, float w){ return 1.-smoothstep(w*.5,w,abs(v-t)/max(fwidth(v),1e-5)); }
+vec3 hemo(vec2 p, vec2 uv){
+  vec4 a = texture(uTx[1],uv); float rib = texture(uRib,vec2(uv.x,1.-uv.y+.004*sin(uT*1.5))).r;
+  float T = .09+.09*fbm(p*2.2)+.045*fbm(p*9.)+rib*.30+a.z*.17;
+  float lv = 1.-exp(-a.x*3.6), ao = 1.-exp(-a.y*3.4);
+  T = mix(T, 1., max(lv*.96,ao*.86)*.96);
+  float rim = smoothstep(.02,.09,a.x)*(1.-smoothstep(.09,.30,a.x)); T += rim*.07;
+  float an = atan(p.y+.28,p.x-.22), dash = step(.42,fract(an*7.6394));
+  T = mix(T, .92, iso(a.w,.10,1.7)*dash*.72);
+  float d = 9.; for (int i=0;i<39;i++) d = min(d, seg(p,uCa[i],uCa[i+1]));
+  T = mix(T, .06, (1.-smoothstep(.010,.018,d))*.9);
+  T = mix(T, .97, 1.-smoothstep(.0045,.0095,d));
+  T += (h21(floor(gl_FragCoord.xy*.6)+floor(uT*14.))-.5)*.05;
   vec3 col = grey(T);
-  col = mix(col, RED, 1.-smoothstep(.017,.023,tip));
+  float tip = length(p-uCa[39]); col = mix(col, RED, 1.-smoothstep(.019,.025,tip)); col = mix(col, RED, .35*exp(-tip*tip/.0022));
   return mix(DEEP, col, vig(p));
 }
 
-vec3 shade(int m, vec2 p){
-  if (m==0) return echo(p);
-  if (m==1) return hemo(p);
-  if (m==2) return pet(p);
-  if (m==3) return spect(p);
-  return muga(p);
+vec3 pet(vec2 p, vec2 uv){ vec4 a = texture(uTx[2],uv); vec3 bg = halo(p,.18+.16*fbm(p*5.+floor(uT*6.)*.13)); return a.rgb+bg*(1.-a.a); }
+vec3 mesh3(vec4 a, vec3 bg){ return a.rgb+bg*(1.-a.a); }
+
+/* ---------- MUGA: labeled blood pool, few counts, coarse pixels ---------- */
+vec3 muga(vec2 p, vec2 uv){
+  vec2 asp = vec2(uRes.x/uRes.y,1.); const float g = .040; vec2 cell = floor(p/g), cp = ((cell+.5)*g/1.07/asp)*.5+.5;
+  vec4 a = texture(uTx[4],mix(uv,cp,.55)), s = texture(uTx[4],uv); float tt = uT*4., body = 1.-smoothstep(.50,1.05,length(p*vec2(.86,.98)));
+  float A = 1.-exp(-(a.x*1.85+a.y*1.10)); A = pow(A,.92)*1.10;
+  float cnt = mix(h21(cell+floor(tt)), h21(cell+floor(tt)+1.), fract(tt))-.5; A += cnt*(.035+.17*sqrt(max(A,0.))*.6)*body; A += body*.10*(.55+.9*fbm(p*3.8+tt*.05));
+  vec3 col = mix(DEEP, heat(A), 1.-smoothstep(.86,1.12,length(p*vec2(.86,.98))));
+  float dash = step(.42, fract(atan(p.y+.24,p.x-.16)*7.6394));
+  col = mix(col, PALE, iso(s.z,.085,1.9)*dash*.80);
+  return mix(col, vec3(1.), iso(s.x,.085,2.2)*.95);
 }
 
+vec3 shade(int m, vec2 p, vec2 uv){
+  if (m==0) return echo(p);
+  if (m==1) return hemo(p,uv);
+  if (m==2) return pet(p,uv);
+  if (m==3) return mesh3(texture(uTx[3],uv),halo(p,.30));
+  if (m==4) return muga(p,uv);
+  return mesh3(texture(uTx[5],uv),halo(p,.42));
+}
 void main(){
-  vec2 p = (gl_FragCoord.xy-.5*uRes)/(.5*uRes.y)*uHalf+uCen;
-  float x = gl_FragCoord.x/uRes.x;
-  vec3 col;
-  if (uWipe >= 1.) col = shade(uTo,p);
+  vec2 p = (gl_FragCoord.xy-.5*uRes)/(.5*uRes.y)*uHalf+uCen, uv = gl_FragCoord.xy/uRes;
+  float x = uv.x; vec3 col;
+  if (uWipe >= 1.) col = shade(uTo,p,uv);
   else {
-    col = x < uWipe ? shade(uTo,p) : shade(uFrom,p);
+    col = x < uWipe ? shade(uTo,p,uv) : shade(uFrom,p,uv);
     float d = (x-uWipe)*uRes.x/uRes.y;
     col = mix(col, RED, 1.-smoothstep(.0012,.0030,abs(d)));
     col += RED*.15*smoothstep(-.16,0.,d)*step(d,0.);
   }
-  frag = vec4(col,1.);
+  frag = vec4(col+(h21(gl_FragCoord.xy+uT)-.5)/255.,1.);
 }`;
 
 /* Blood: every streak follows one loop, in through the valve, around the ventricle, out on the squeeze.
    Its place depends only on beat and phase, so dragging the trace runs the flow forward or back. */
-const FLOW_V = `#version 300 es
+const FLOW_V = GLSL_HEAD + GLSL_WARP + `
 in vec4 aR; in vec2 aS;
-uniform vec2 uRes, uCen; uniform float uHalf, uPh, uBeat, uOpen;
+uniform vec2 uRes, uCen; uniform float uHalf, uPh, uBeat, uOpen, uMm; uniform vec2 uQM, uA2, uB2; uniform vec3 uMVp, uA3, uB3;
 out vec4 vC; out float vE; out vec2 vP;
-const vec2 LP[8] = vec2[8](vec2(.25,-.60),vec2(.21,-.44),vec2(.180,-.15),vec2(.245,.10),vec2(.195,.47),vec2(.045,.25),vec2(.040,-.12),vec2(-.005,-.40));
-const float LW[8] = float[8](.12,.17,.100,.150,.150,.105,.050,.045);
-const vec2 RP[8] = vec2[8](vec2(-.37,-.60),vec2(-.35,-.42),vec2(-.295,-.17),vec2(-.350,.05),vec2(-.255,.25),vec2(-.165,.12),vec2(-.140,-.04),vec2(-.13,-.12));
-const float RW[8] = float[8](.12,.17,.120,.115,.100,.065,.045,.030);
+const vec2 LP[8] = vec2[8](vec2(.08,-.64),vec2(.16,-.42),vec2(.190,-.135),vec2(.300,.14),vec2(.170,.50),vec2(.060,.26),vec2(.045,-.03),vec2(.020,-.18));
+const float LW[8] = float[8](.10,.17,.105,.135,.150,.090,.050,.040);
+const vec2 RP[8] = vec2[8](vec2(-.33,-.46),vec2(-.31,-.30),vec2(-.290,-.09),vec2(-.380,.13),vec2(-.230,.44),vec2(-.170,.20),vec2(-.150,.02),vec2(-.13,-.06));
+const float RW[8] = float[8](.14,.18,.125,.120,.110,.070,.045,.030);
 float sst(float a, float b, float x){ return smoothstep(a,b,x); }
-float squeeze(float p){ if (p<.40) return sst(.045,.36,p); if (p<.80) return 1.-.76*sst(.42,.60,p); return .24*(1.-sst(.80,.94,p)); }
 vec2 at(float s, float side, float psi){
   float u = clamp(s+1.,0.,6.999), f = fract(u); int i = int(u), a = max(i-1,0), c = min(i+1,7), d = min(i+2,7);
   vec2 p0,p1,p2,p3; float w1,w2;
@@ -1030,93 +1018,168 @@ vec2 at(float s, float side, float psi){
 /* position in the picture at a phase; al fades streaks in at the veins and out at the aorta */
 vec2 place(float ph, out float al){
   float bt = uBeat; if (ph<0.){ ph += 1.; bt -= 1.; }
-  float side = step(1.5,aR.x), par = mod(aR.x,2.), role = mod(bt+par,2.), dl = aR.y, c = squeeze(ph), s;
-  float rest = 1.55+2.45*dl;
+  float side = step(1.5,aR.x), par = mod(aR.x,2.), role = mod(bt+par,2.), dl = aR.y, s;
+  float rs = 1.55+2.45*dl;
   if (role<.5){ bool kick = aR.w<.26; float t0 = kick ? .800+.03*(1.-dl) : .400+.09*(1.-dl)+.03*aR.w, dur = kick ? .135 : .19;
-    if (kick) rest = 1.45+1.1*dl;
-    s = mix(-1.+1.55*dl+.35*sst(.0,.42,ph), rest, sst(t0,t0+dur,ph))+(kick ? 0. : .55*sst(.58,1.,ph)); al = sst(.02,.24+.1*aR.w,ph);
-  } else { bool kick = aR.w<.26; rest = kick ? 1.45+1.1*dl : rest+.55; float go = kick ? 0. : step(.24,dl), t0 = .055+.13*(1.-dl);
-    s = go>.5 ? mix(rest, side<.5?6.3:5.6, sst(t0,t0+.21,ph)) : rest+1.1*sst(.05,.40,ph)+.5*sst(.42,.60,ph);
+    if (kick) rs = 1.45+1.1*dl;
+    s = mix(-1.+1.55*dl+.35*sst(.0,.42,ph), rs, sst(t0,t0+dur,ph))+(kick ? 0. : .55*sst(.58,1.,ph)); al = sst(.02,.24+.1*aR.w,ph);
+  } else { bool kick = aR.w<.26; rs = kick ? 1.45+1.1*dl : rs+.55; float go = kick ? 0. : step(.24,dl), t0 = .055+.13*(1.-dl);
+    s = go>.5 ? mix(rs, side<.5?6.3:5.6, sst(t0,t0+.21,ph)) : rs+1.1*sst(.05,.40,ph)+.5*sst(.42,.60,ph);
     al = go>.5 ? 1.-sst(side<.5?5.1:4.3,side<.5?6.1:5.4,s) : 1.-sst(.36,.56,ph); }
-  vec2 q = at(s, side, aR.z);
-  if (side<.5){ float ym = -.15+.085*c; if (q.y>-.15){ q.x = .17+(q.x-.17)*(1.-.33*c); q.y = ym+(q.y+.15)*(.70-.02*c-ym)/.85; } else q.y += .085*c*sst(-.60,-.15,q.y); }
-  else { float yt = -.17+.115*c; if (q.y>-.17){ q.x = -.245+(q.x+.245)*(1.-.20*c); q.y = yt+(q.y+.17)*(.45-yt)/.62; } else q.y += .115*c*sst(-.62,-.17,q.y); }
-  float a = -(.085-.040*c), sn = sin(a), cs = cos(a);
-  return vec2(cs*q.x+sn*q.y, -sn*q.x+cs*q.y)+vec2(.005,0.);
+  /* the loop is laid out in the resting heart; the wall's own motion carries it */
+  vec2 q = at(s, side, aR.z), d0 = q-uQM; vec3 d = dd(uMVp+uMm*(dot(d0,uA2)*uA3+dot(d0,uB2)*uB3));
+  return q+(dot(d,uA3)*uA2+dot(d,uB3)*uB2)/uMm;
 }
 void main(){
   float al, a1, a2, k = aS.x, ph = uPh-k*.027;
   vec2 p = place(ph,al), b = place(ph-.008,a1), n = place(ph+.004,a2), v = (n-b)/.012; float sp = length(v);
   vec2 t = sp>1e-4 ? v/sp : vec2(0.,1.), o = vec2(.03,1.03)-p; float to = dot(v,normalize(o)), fast = smoothstep(.12,2.6,sp);
   float w = mix(.0032,.0046,fast)*(1.-.75*k)*(.7+.6*aR.w);
-  vec2 e = p+vec2(-t.y,t.x)*aS.y*w-t*(k-.0)*.006;
+  vec2 e = p+vec2(-t.y,t.x)*aS.y*w-t*k*.006;
   vec3 red = mix(vec3(.80,.17,.23), vec3(1.,.66,.62), smoothstep(2.0,6.5,to)), blu = mix(vec3(.20,.42,.80), vec3(.70,.85,1.), smoothstep(1.8,7.0,-to));
   vec3 c = mix(vec3(.50,.60,.76), to>0.?red:blu, smoothstep(.10,.75,abs(to)));
   vC = vec4(c, al*mix(.24,.66,fast)*(1.-k)*mix(.55,1.,fract(aR.w*7.3))); vE = aS.y; vP = p;
   gl_Position = vec4((e-uCen)/uHalf*vec2(uRes.y/uRes.x,1.),0.,1.);
 }`;
-const FLOW_F = `#version 300 es
-precision highp float; in vec4 vC; in float vE; in vec2 vP; uniform vec2 uRes; uniform float uWipe, uOpen; uniform int uFrom, uTo; out vec4 frag;
+const FLOW_F = GLSL_HEAD + GLSL_WARP + GLSL_VOL + `
+in vec4 vC; in float vE; in vec2 vP; uniform vec2 uRes, uQM, uA2, uB2; uniform vec3 uMVp, uA3, uB3; uniform float uWipe, uOpen, uMm; uniform int uFrom, uTo; out vec4 frag;
 void main(){ int m = (uWipe>=1. || gl_FragCoord.x/uRes.x<uWipe) ? uTo : uFrom; if (m!=0) discard;
-  vec2 v = vP-vec2(.03,1.03); float th = abs(atan(v.x,-v.y)); float a = vC.a*(1.-smoothstep(.35,1.,abs(vE)))*smoothstep(0.,.02,.665*uOpen-th); frag = vec4(vC.rgb*a,a*.7); }`;
+  vec2 q = vP-uQM; vec4 P = pools(rest(uMVp+uMm*(dot(q,uA2)*uA3+dot(q,uB2)*uB3))); float blood = smoothstep(1.2,-.8,min(min(P.x,P.w),P.z));
+  vec2 v = vP-vec2(.03,1.03); float th = abs(atan(v.x,-v.y)); float a = vC.a*blood*(1.-smoothstep(.35,1.,abs(vE)))*smoothstep(0.,.02,.665*uOpen-th); frag = vec4(vC.rgb*a,a*.7); }`;
 const STREAKS = 2600, CUTS = 7;
 
 function createHeart(canvas) {
-  let core = buildHeart(canvas);
-  if (!core) return null;
-  const api = { onrestore: null, draw(o) { if (core) core.draw(o); } };
+  if (typeof DecompressionStream === 'undefined') return null;
+  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
+  if (!gl) return null;
+  let core = null, file = null, want = null; canvas.classList.add('wait');
+  const api = { onrestore: null, onready: null, ready: false, draw(o) { want = o; if (core) core.draw(o); } };
+  const start = () => { core = buildHeart(canvas, gl, file); if (!core) return; api.ready = true; canvas.style.visibility = ''; if (want) core.draw(want); canvas.classList.remove('wait'); if (api.onready) api.onready(); };
+  loadHeart().then((f) => { file = f; if (!gl.isContextLost()) start(); }).catch((e) => { console.warn('Heart not loaded', e); canvas.style.visibility = 'hidden'; document.documentElement.classList.add('no-gl'); });
   /* phones can drop the graphics context: show the still behind the canvas until it returns */
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); core = null; canvas.style.visibility = 'hidden'; });
-  canvas.addEventListener('webglcontextrestored', () => { core = buildHeart(canvas); if (core) { canvas.style.visibility = ''; if (api.onrestore) api.onrestore(); } });
+  canvas.addEventListener('webglcontextrestored', () => { if (!file) return; start(); if (core && api.onrestore) api.onrestore(); });
   return api;
 }
-function buildHeart(canvas) {
-  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
-  if (!gl) return null;
-  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(s)); return null; } return s; };
-  const vs = sh(gl.VERTEX_SHADER, VERT), fs = sh(gl.FRAGMENT_SHADER, FRAG);
-  if (!vs || !fs) return null;
-  const pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr);
-  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
-  const buf = (data) => { gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW); };
-  const attr = (p, n, size, per) => { const l = gl.getAttribLocation(p, n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(l, per); };
-  const quad = gl.createVertexArray(); gl.bindVertexArray(quad); buf([-1, -1, 3, -1, -1, 3]); attr(pr, 'a', 2, 0);
-  const fl = gl.createProgram(), fv = sh(gl.VERTEX_SHADER, FLOW_V), ff = sh(gl.FRAGMENT_SHADER, FLOW_F); let flow = null; const Q = {};
-  if (fv && ff) { gl.attachShader(fl, fv); gl.attachShader(fl, ff); gl.linkProgram(fl);
-    if (gl.getProgramParameter(fl, gl.LINK_STATUS)) {
-      flow = gl.createVertexArray(); gl.bindVertexArray(flow);
-      let s = 11; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }, R = [], S = [];
-      for (let i = 0; i < STREAKS; i++) { const right = i % 5 > 2 ? 2 : 0; R.push(right + (i % 2), rnd(), (rnd() + rnd() - 1) * 1.05, rnd()); }
-      for (let k = 0; k < CUTS; k++) S.push(k / (CUTS - 1), -1, k / (CUTS - 1), 1);
-      buf(R); attr(fl, 'aR', 4, 1); buf(S); attr(fl, 'aS', 2, 0);
-      ['uRes', 'uCen', 'uHalf', 'uPh', 'uBeat', 'uOpen', 'uWipe', 'uFrom', 'uTo'].forEach((n) => { Q[n] = gl.getUniformLocation(fl, n); });
-    } }
-  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  const U = {}; ['uRes','uCen','uC','uLa','uMv','uE','uS','uT','uSeed','uOpen','uWipe','uHalf','uDop','uPh','uYaw','uFrom','uTo'].forEach((n) => { U[n] = gl.getUniformLocation(pr, n); });
+function buildHeart(canvas, gl, H) {
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const program = (vs, fs) => { const p = gl.createProgram(), a = sh(gl.VERTEX_SHADER, vs), b = sh(gl.FRAGMENT_SHADER, fs); gl.attachShader(p, a); gl.attachShader(p, b); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { console.warn(gl.getShaderInfoLog(a) || gl.getShaderInfoLog(b) || gl.getProgramInfoLog(p)); return null; }
+    const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const k = gl.getActiveUniform(p, i).name.replace('[0]', ''); u[k] = gl.getUniformLocation(p, k); } return { p, u }; };
+  const look = program(VERT, LOOK_F); if (!look) return null;
+  const G = H.geo, B = G.cut; G.LL = Math.hypot(...v3.sub(G.MV, G.ap));
+
+  /* ---- textures: motion in units 0 and 1, chambers in 2 and 3, chest film in 4, pictures from 5 up ---- */
+  const tex3 = (unit, dim, data, c) => { const t = gl.createTexture(), n = dim[0] * dim[1] * dim[2]; let d = data; if (c === 3) { d = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { d[i * 4] = data[i * 3]; d[i * 4 + 1] = data[i * 3 + 1]; d[i * 4 + 2] = data[i * 3 + 2]; } }
+    gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_3D, t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage3D(gl.TEXTURE_3D, 0, c === 2 ? gl.RG8 : gl.RGBA8, dim[0], dim[1], dim[2], 0, c === 2 ? gl.RG : gl.RGBA, gl.UNSIGNED_BYTE, d);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_R, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_3D, k, v); };
+  const D = H.disp, nd = D.n, d1 = new Uint8Array(nd * 3), d2 = new Uint8Array(nd * 3); for (let i = 0; i < nd; i++) for (let j = 0; j < 3; j++) { d1[i * 3 + j] = D.a[i * 6 + j]; d2[i * 3 + j] = D.a[i * 6 + 3 + j]; }
+  tex3(0, D.dim, d1, 3); tex3(1, D.dim, d2, 3); tex3(2, H.vol.dim, H.vol.a, 4); tex3(3, H.vol.dim, H.vol2.a, 2);
+  const flat = (unit) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; };
+  flat(4); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, H.rib.dim[0], H.rib.dim[1], 0, gl.RED, gl.UNSIGNED_BYTE, H.rib.a);
+  const pics = [0, 1, 2, 3, 4, 5].map((i) => { const t = flat(5 + i); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); return { t, w: 1, h: 1, f: null }; });
+  const target = (i, w, h) => { const q = pics[i]; if (q.w !== w || q.h !== h) { gl.activeTexture(gl.TEXTURE5 + i); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); q.w = w; q.h = h; if (!q.f) { q.f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, q.f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, q.t, 0); } } return q; };
+  let ms = null; const multi = (w, h) => { if (ms && ms.w === w && ms.h === h) return ms; if (!ms) ms = { f: gl.createFramebuffer(), c: gl.createRenderbuffer(), d: gl.createRenderbuffer() }; const n = Math.min(4, gl.getParameter(gl.MAX_SAMPLES)); ms.w = w; ms.h = h;
+    gl.bindRenderbuffer(gl.RENDERBUFFER, ms.c); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, gl.RGBA8, w, h); gl.bindRenderbuffer(gl.RENDERBUFFER, ms.d); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, gl.DEPTH24_STENCIL8, w, h);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, ms.f); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, ms.c); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.RENDERBUFFER, ms.d); return ms; };
+
+  /* ---- uniforms every program may share ---- */
+  const S3 = (l, v) => l && gl.uniform3f(l, v[0], v[1], v[2]);
+  const V = H.vol, dsz = D.dim.map((n) => n * D.h), vsz = V.dim.map((n) => n * V.h), a3 = v3.unit(v3.sub(G.ap, G.MV)); let b3 = v3.sub(G.MV, G.TV); b3 = v3.unit(v3.mad(b3, a3, -v3.dot(b3, a3)));
+  const QM = [.187, -.135], al = Math.hypot(.072, .847), A2 = [-.072 / al, .847 / al], B2 = [A2[1], -A2[0]], MM = G.LL / .85;
+  const flatten = (p) => { const d = v3.sub(p, G.MV), x = v3.dot(d, a3) / MM, y = v3.dot(d, b3) / MM; return [QM[0] + x * A2[0] + y * B2[0], QM[1] + x * A2[1] + y * B2[1]]; };
+  const ready = new Set(), use = (P) => { gl.useProgram(P.p); const u = P.u; if (ready.has(P)) return u; ready.add(P);
+    const I = (k, v) => u[k] && gl.uniform1i(u[k], v); I('uD1', 0); I('uD2', 1); I('uVol', 2); I('uVol2', 3); I('uRib', 4); if (u.uTx) gl.uniform1iv(u.uTx, [5, 6, 7, 8, 9, 10]);
+    S3(u.uDlo, D.lo); S3(u.uDs, dsz); S3(u.uVlo, V.lo); S3(u.uVs, vsz); S3(u.uQlo, H.q.lo); u.uQs && gl.uniform1f(u.uQs, H.q.s); S3(u.uMVp, G.MV); S3(u.uTVp, G.TV); S3(u.uAx, G.ax); S3(u.uA3, a3); S3(u.uB3, b3); u.uQM && gl.uniform2f(u.uQM, ...QM); u.uA2 && gl.uniform2f(u.uA2, ...A2); u.uB2 && gl.uniform2f(u.uB2, ...B2); u.uMm && gl.uniform1f(u.uMm, MM); return u; };
+  const setCam = (u, c, asp) => { S3(u.uR, c.r); S3(u.uU, c.u); S3(u.uV, c.v); S3(u.uT0, c.t); u.uLens && gl.uniform3f(u.uLens, c.half * LENS, 1 / LENS, asp); };
+
+  /* ---- geometry ---- */
+  const buf = (data, kind = gl.ARRAY_BUFFER) => { const b = gl.createBuffer(); gl.bindBuffer(kind, b); gl.bufferData(kind, data, gl.STATIC_DRAW); return b; };
+  const attr = (P, n, size, type, stride = 0, off = 0, per = 0) => { const l = gl.getAttribLocation(P.p, n); if (l < 0) return; gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, type, false, stride, off); gl.vertexAttribDivisor(l, per); };
+  const vao = (fn) => { const a = gl.createVertexArray(); gl.bindVertexArray(a); fn(); gl.bindVertexArray(null); return a; };
+  const quad = vao(() => { buf(new Float32Array([-1, -1, 3, -1, -1, 3])); attr(look, 'a', 2, gl.FLOAT); });
+  const tris = (a) => { const o = new Uint16Array(a.length); for (let i = 0; i < a.length; i += 3) { o[i] = a[i]; o[i + 1] = a[i] + a[i + 1]; o[i + 2] = a[i] + a[i + 2]; } return o; };
+  const normals = (p, f) => { const n = new Float32Array(p.length); for (let i = 0; i < f.length; i += 3) { const [a, b, c] = [f[i] * 3, f[i + 1] * 3, f[i + 2] * 3], A = [p[a], p[a + 1], p[a + 2]], x = v3.cross(v3.sub([p[b], p[b + 1], p[b + 2]], A), v3.sub([p[c], p[c + 1], p[c + 2]], A)); for (const k of [a, b, c]) for (let j = 0; j < 3; j++) n[k + j] += x[j]; } return n; };
+  let solid = null, grid = null, rays = null, flow = null;
+  const makeSolid = () => {
+    const mesh = program(MESH_V, MESH_F), valve = program(VALVE_V, MESH_F), cap = program(CAP_V, CAP_F); if (!mesh || !valve || !cap) return false;
+    const f = tris(H.bI.a), body = vao(() => { buf(H.bP.a); attr(mesh, 'aP', 3, gl.UNSIGNED_SHORT); buf(H.bN.a); attr(mesh, 'aN', 2, gl.UNSIGNED_BYTE); buf(H.bC.a); attr(mesh, 'aC', 3, gl.UNSIGNED_BYTE); buf(H.bA.a); attr(mesh, 'aA', 2, gl.UNSIGNED_BYTE); buf(H.bK.a); attr(mesh, 'aKind', 1, gl.UNSIGNED_BYTE); buf(f, gl.ELEMENT_ARRAY_BUFFER); });
+    const flap = (k) => { const t = tris(H[k + 'I'].a); return { n: t.length, a: vao(() => { buf(H[k + 'P'].a); attr(valve, 'aP', 3, gl.UNSIGNED_SHORT); buf(H[k + 'O'].a); attr(valve, 'aO', 3, gl.UNSIGNED_SHORT); buf(normals(H.mm(H[k + 'P'].a), t)); attr(valve, 'aNa', 3, gl.FLOAT); buf(normals(H.mm(H[k + 'O'].a), t)); attr(valve, 'aNb', 3, gl.FLOAT); buf(H[k + 'D'].a); attr(valve, 'aD', 3, gl.UNSIGNED_BYTE, 6, 0); attr(valve, 'aE', 3, gl.UNSIGNED_BYTE, 6, 3); if (H[k + 'K']) { buf(H[k + 'K'].a); attr(valve, 'aKind', 1, gl.UNSIGNED_BYTE); } buf(t, gl.ELEMENT_ARRAY_BUFFER); }) }; };
+    solid = { mesh, valve, cap, body, n: f.length, m: flap('m'), s: flap('s'), face: vao(() => { buf(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1])); attr(cap, 'a', 2, gl.FLOAT); }) }; return true;
+  };
+  const makeGrid = () => {
+    const P = program(GRID_V, GRID_F); if (!P) return false; const g = H.grid;
+    const sheet = (k, na, nz, wrap) => { const p = H.mm(H[k].a), cols = wrap ? na + 1 : na, v = new Float32Array(cols * nz * 3), t = new Float32Array(cols * nz * 2), f = []; for (let r = 0; r < nz; r++) for (let c = 0; c < cols; c++) { const s = (r * na + c % na) * 3, d = r * cols + c; v.set(p.subarray(s, s + 3), d * 3); t[d * 2] = c / (cols - 1); t[d * 2 + 1] = r / (nz - 1); if (r && c) f.push(d - cols - 1, d - cols, d - 1, d - cols, d, d - 1); }
+      const n = normals(v, f), mid = [0, 1, 2].map((i) => { let s = 0; for (let j = i; j < v.length; j += 3) s += v[j]; return s / (v.length / 3); }); if (wrap) for (let r = 0; r < nz; r++) for (let j = 0; j < 3; j++) { const a = r * cols * 3 + j, b = a + (cols - 1) * 3, s = n[a] + n[b]; n[a] = n[b] = s; }
+      let o = 0; for (let j = 0; j < v.length; j += 3) o += n[j] * (v[j] - mid[0]) + n[j + 1] * (v[j + 1] - mid[1]) + n[j + 2] * (v[j + 2] - mid[2]); if (o < 0) for (let j = 0; j < n.length; j++) n[j] = -n[j];
+      return { n: f.length, a: vao(() => { buf(v); attr(P, 'aP', 3, gl.FLOAT); buf(n); attr(P, 'aN', 3, gl.FLOAT); buf(t); attr(P, 'aT', 2, gl.FLOAT); buf(new Uint16Array(f), gl.ELEMENT_ARRAY_BUFFER); }) }; };
+    grid = { P, s: [sheet('gE', g.na, g.nz, true), sheet('gO', g.na, g.nz, true), sheet('gR', g.ra, g.rz, false)] }; return true;
+  };
+  const makeFlow = () => {
+    const P = program(FLOW_V, FLOW_F); if (!P) return false; let s = 11; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }, R = [], S = [];
+    for (let i = 0; i < STREAKS; i++) { const right = i % 5 > 2 ? 2 : 0; R.push(right + (i % 2), rnd(), (rnd() + rnd() - 1) * 1.05, rnd()); }
+    for (let k = 0; k < CUTS; k++) S.push(k / (CUTS - 1), -1, k / (CUTS - 1), 1);
+    flow = { P, a: vao(() => { buf(new Float32Array(R)); attr(P, 'aR', 4, gl.FLOAT, 0, 0, 1); buf(new Float32Array(S)); attr(P, 'aS', 2, gl.FLOAT); }) }; return true;
+  };
+
+  /* ---- cameras, in the patient's own frame: x to the left side, y to the back, z to the head ---- */
+  const Z = [0, 0, 1], from = (az, el) => { const a = az * Math.PI / 180, e = el * Math.PI / 180; return [Math.sin(a) * Math.cos(e), -Math.cos(a) * Math.cos(e), Math.sin(e)]; };
+  const front = aim3(from(16, 7), Z, [-3, 8, 35], 103), mid = v3.mad(v3.mad(G.ap, G.ax, G.LL * .84), v3.sub(G.TV, G.MV), .12);
+  const opened = aim3(v3.mad(B, G.ax, .10), G.ax, mid, 96), cup = aim3(v3.mad(B, G.ax, .16), G.ax, v3.mad(v3.mad(G.ap, G.ax, G.LL * .50), v3.sub(G.TV, G.MV), .30), 74);
+  const RAO = aim3(from(-30, 0), Z, [0, 6, 34], 107), LAO = aim3(from(42, 14), Z, [-6, 2, 12], 107), plane = v3.dot(G.ap, B);
+  /* pigtail catheter: down the back, over the arch, through the aortic valve, curled in the ventricle */
+  const course = (() => { const tip = v3.mad(v3.mad(G.ap, G.ax, G.LL * .52), RAO.r, -2), k = [[20, 71, -90], [21, 70, 10], [23, 69, 45], [23, 61, 72], [14, 40, 95], [0, 20, 101], [-12, 5, 95], [-20, -4, 80], [-22, -10, 62], v3.mad(G.AV, [0, 0, 1], 12), v3.mad(G.AV, G.ax, -10), v3.mad(tip, G.ax, 13), v3.mad(tip, RAO.u, 7)], o = [];
+    const cr = (a, b, c, d, t) => a.map((_, i) => .5 * (2 * b[i] + (c[i] - a[i]) * t + (2 * a[i] - 5 * b[i] + 4 * c[i] - d[i]) * t * t + (3 * b[i] - a[i] - 3 * c[i] + d[i]) * t * t * t)); const n = 28, m = k.length - 1;
+    for (let i = 0; i < n; i++) { const u = i / (n - 1) * m, j = Math.min(m - 1, Math.floor(u)); o.push(cr(k[Math.max(0, j - 1)], k[j], k[j + 1], k[Math.min(m, j + 2)], u - j)); }
+    for (let i = 1; i <= 12; i++) { const a = Math.PI / 2 - i / 12 * 5.5, r = 7 - i * .13; o.push(v3.mad(v3.mad(tip, RAO.r, Math.cos(a) * r), RAO.u, Math.sin(a) * r)); } return o; })();
+  const screen = (c, p) => { const d = v3.sub(p, c.t), z = c.half * LENS - v3.dot(d, c.v), k = LENS / z * 1.07; return [v3.dot(d, c.r) * k, v3.dot(d, c.u) * k]; };
+
+  const paint = (m, o, k, W, Hh) => {
+    const asp = W / Hh, yaw = o.yaw || 0, t = o.time || 0;
+    if (m === 1 || m === 2 || m === 4) {
+      if (!rays) { rays = program(VERT, RAY_F); if (!rays) return; }
+      const f = m === 2 ? .5 : .34, w = Math.max(64, Math.round(Math.min(W * f, 640))), h = Math.round(w / asp), q = target(m, w, h), u = use(rays), c = m === 1 ? RAO : m === 4 ? LAO : orbit({ ...cup, half: 63, t: v3.mad(cup.t, v3.sub(G.TV, G.MV), -.33) }, .52 * Math.sin(t * .5) + yaw * .7, .10 * Math.sin(t * .37));
+      gl.bindFramebuffer(gl.FRAMEBUFFER, q.f); gl.viewport(0, 0, w, h); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); setCam(u, c, asp); gl.uniform2f(u.uRes, w, h); gl.uniform1i(u.uMode, m); gl.uniform1f(u.uC, k.c); gl.uniform1f(u.uK, 0); gl.uniform1f(u.uPh, o.phase); gl.uniform1f(u.uT, t); gl.uniform4f(u.uCut, B[0], B[1], B[2], plane + 1); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLES, 0, 3); return;
+    }
+    const up = W < 1100 ? Math.min(1.5, 1500 / W) : 1, w = Math.round(W * up), h = Math.round(Hh * up), q = target(m, w, h), b = multi(w, h);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, b.f); gl.viewport(0, 0, w, h); gl.colorMask(true, true, true, true); gl.depthMask(true); gl.clearColor(0, 0, 0, 0); gl.clearStencil(0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND);
+    if (m === 3) {
+      if (!grid && !makeGrid()) return; const u = use(grid.P), c = orbit(cup, .10 + .42 * Math.sin(t * .5) + yaw * .7, .12 * Math.sin(t * .37)); setCam(u, c, asp); gl.uniform1f(u.uC, k.c); gl.uniform1f(u.uK, 0);
+      grid.s.forEach((s, i) => { if (i) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); } gl.uniform1i(u.uPart, i); gl.bindVertexArray(s.a); gl.drawElements(gl.TRIANGLES, s.n, gl.UNSIGNED_SHORT, 0); }); gl.depthMask(true); gl.disable(gl.BLEND);
+    } else {
+      if (!solid && !makeSolid()) return; const x = clamp01(o.cut || 0), mv = sst(.12, 1, x), away = 96 * Math.pow(1 - sst(0, .92, x), 1.35), live = x > 0, edge = live && x < 1 ? sst(0, .08, x) * (1 - sst(.86, 1, x)) : 0;
+      const c = blendCam(orbit(front, (o.spin || 0) + .20 * Math.sin(t * .55)), orbit(opened, (o.spin || 0) * .5 + yaw * .5 + .10 * Math.sin(t * .5), .05 * Math.sin(t * .41)), mv), cw = live ? plane + away : 1e4;
+      const common = (u) => { setCam(u, c, asp); u.uC && gl.uniform1f(u.uC, k.c); u.uK && gl.uniform1f(u.uK, k.kick); u.uCut && gl.uniform4f(u.uCut, B[0], B[1], B[2], cw); u.uOpen && gl.uniform1f(u.uOpen, sst(.1, .9, x)); u.uEdge && gl.uniform1f(u.uEdge, edge); u.uHide && gl.uniform1f(u.uHide, 170 * sst(.50, .92, x)); u.uPass && gl.uniform1i(u.uPass, 0); };
+      const vu = use(solid.valve); common(vu); [[solid.m, Math.min(1, k.mv)], [solid.s, k.sl]].forEach(([s, l]) => { gl.uniform1f(vu.uLeaf, l); gl.bindVertexArray(s.a); gl.drawElements(gl.TRIANGLES, s.n, gl.UNSIGNED_SHORT, 0); });
+      const u = use(solid.mesh); common(u); gl.bindVertexArray(solid.body); gl.drawElements(gl.TRIANGLES, solid.n, gl.UNSIGNED_SHORT, 0);
+      if (live) {
+        /* count surfaces behind the cut: where a ray enters solid tissue through the plane, the count is odd, and the flat face shows */
+        gl.colorMask(false, false, false, false); gl.depthMask(false); gl.disable(gl.DEPTH_TEST); gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.ALWAYS, 0, 255); gl.stencilOpSeparate(gl.FRONT, gl.KEEP, gl.KEEP, gl.DECR_WRAP); gl.stencilOpSeparate(gl.BACK, gl.KEEP, gl.KEEP, gl.INCR_WRAP); gl.uniform1i(u.uPass, 1); gl.drawElements(gl.TRIANGLES, solid.n, gl.UNSIGNED_SHORT, 0);
+        gl.colorMask(true, true, true, true); gl.depthMask(true); gl.enable(gl.DEPTH_TEST); gl.stencilFunc(gl.NOTEQUAL, 0, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
+        const cu = use(solid.cap); common(cu); const cx = v3.unit(v3.cross(G.ax, B)); S3(cu.uCc, v3.mad(mid, B, cw - v3.dot(mid, B))); S3(cu.uCx, cx); S3(cu.uCy, v3.cross(B, cx)); gl.bindVertexArray(solid.face); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disable(gl.STENCIL_TEST);
+      }
+    }
+    gl.disable(gl.DEPTH_TEST); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, b.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, q.f); gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_STENCIL_ATTACHMENT]);
+  };
+
   return {
     draw(o) {
-      const k = cardiac(o.phase);
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.disable(gl.BLEND); gl.useProgram(pr); gl.bindVertexArray(quad);
-      gl.uniform1f(U.uPh, o.phase); gl.uniform1f(U.uYaw, o.yaw || 0);
-      gl.uniform2f(U.uRes, canvas.width, canvas.height);
-      gl.uniform2f(U.uCen, o.cx || 0, o.cy || 0);
-      gl.uniform1f(U.uHalf, o.half || 1.06);
-      gl.uniform1f(U.uC, k.c); gl.uniform1f(U.uLa, k.la); gl.uniform1f(U.uMv, k.mv); gl.uniform1f(U.uE, k.e); gl.uniform1f(U.uS, k.s);
-      gl.uniform1f(U.uT, o.time || 0); gl.uniform1f(U.uSeed, o.seed || 0);
-      gl.uniform1f(U.uOpen, o.open == null ? 1 : o.open);
-      gl.uniform1f(U.uWipe, o.wipe == null ? 1 : o.wipe);
-      gl.uniform1f(U.uDop, o.doppler == null ? 1 : o.doppler);
-      gl.uniform1i(U.uFrom, o.from || 0); gl.uniform1i(U.uTo, o.to || 0);
+      const k = cardiac(o.phase), W = canvas.width, Hh = canvas.height, wipe = o.wipe == null ? 1 : o.wipe, to = o.to || 0, fr = wipe >= 1 ? to : o.from || 0; if (!W || !Hh) return;
+      for (const m of new Set([to, fr])) if (m) paint(m, o, k, W, Hh);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, Hh); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
+      const u = use(look), f1 = (n, v) => u[n] && gl.uniform1f(u[n], v); gl.bindVertexArray(quad);
+      gl.uniform2f(u.uRes, W, Hh); gl.uniform2f(u.uCen, o.cx || 0, o.cy || 0); f1('uHalf', o.half || 1.07); f1('uC', k.c); f1('uK', k.kick); f1('uE', k.e); f1('uS', k.s); f1('uT', o.time || 0); f1('uSeed', o.seed || 0); f1('uOpen', o.open == null ? 1 : o.open); f1('uWipe', wipe); f1('uDop', o.doppler == null ? 1 : o.doppler); gl.uniform1i(u.uFrom, fr); gl.uniform1i(u.uTo, to);
+      if (to === 0 || fr === 0) {
+        const L = H.leaf, op = Math.min(1, k.mv), pts = []; L.p.forEach(([a, b], i) => a.forEach((p, j) => pts.push(...flatten(p.map((x, n) => x + (b[j][n] - x) * op + L.d[i][n] * k.c + L.d[i][n + 3] * k.kick))))); gl.uniform2fv(u.uLf, pts);
+        f1('uYm', flatten(H.move(G.MV, k.c, k.kick))[1]); f1('uYt', flatten(H.move(G.TV, k.c, k.kick))[1]);
+      }
+      if (to === 1 || fr === 1) gl.uniform2fv(u.uCa, course.flatMap((p) => screen(RAO, H.move(p, k.c, 0))));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      const wipe = o.wipe == null ? 1 : o.wipe;
-      if (!flow || o.doppler === 0 || ((o.to || 0) !== 0 && (wipe >= 1 || (o.from || 0) !== 0))) return;
-      gl.enable(gl.BLEND); gl.useProgram(fl); gl.bindVertexArray(flow);
-      gl.uniform2f(Q.uRes, canvas.width, canvas.height); gl.uniform2f(Q.uCen, o.cx || 0, o.cy || 0); gl.uniform1f(Q.uHalf, o.half || 1.06);
-      gl.uniform1f(Q.uPh, o.phase); gl.uniform1f(Q.uBeat, o.beat || 0); gl.uniform1f(Q.uOpen, o.open == null ? 1 : o.open); gl.uniform1f(Q.uWipe, wipe);
-      gl.uniform1i(Q.uFrom, o.from || 0); gl.uniform1i(Q.uTo, o.to || 0);
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, CUTS * 2, STREAKS);
+      if (o.doppler === 0 || (to !== 0 && fr !== 0) || (!flow && !makeFlow())) return;
+      const q = use(flow.P); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.bindVertexArray(flow.a);
+      gl.uniform2f(q.uRes, W, Hh); gl.uniform2f(q.uCen, o.cx || 0, o.cy || 0); gl.uniform1f(q.uHalf, o.half || 1.07); gl.uniform1f(q.uC, k.c); gl.uniform1f(q.uK, k.kick);
+      gl.uniform1f(q.uPh, o.phase); gl.uniform1f(q.uBeat, o.beat || 0); gl.uniform1f(q.uOpen, o.open == null ? 1 : o.open); gl.uniform1f(q.uWipe, wipe); gl.uniform1i(q.uFrom, fr); gl.uniform1i(q.uTo, to);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, CUTS * 2, STREAKS); gl.disable(gl.BLEND);
     }
   };
 }
@@ -1165,16 +1228,19 @@ const ECG = (p) => wave(p, .83, .026, .13) + wave(p, .972, .0085, -.10) + wave(p
     'Hemodynamics: the catheter tip records the red pressure trace.',
     'PET: heart muscle taking up tracer.',
     'SPECT: blue marks the part of the wall short of blood.',
-    'MUGA: labeled blood. The dashed line is the full ventricle.'
+    'MUGA: labeled blood. The dashed line is the full ventricle.',
+    'An average healthy heart, built from CT scans. Drag to turn it.'
   ];
-  const STILLS = ['echo', 'hemo', 'pet', 'spect', 'muga'];
-  const NAMES = ['echo', 'catheterization', 'PET', 'SPECT', 'MUGA'];
-  const cv = $('scan'), tr = $('trace'), scrub = $('scrub'), play = $('play'), btns = [...$('modes').children];
+  const STILLS = ['echo', 'hemo', 'pet', 'spect', 'muga', 'heart'];
+  const NAMES = ['echo', 'catheterization', 'PET', 'SPECT', 'MUGA'], HEART = 5;
+  const cv = $('scan'), tr = $('trace'), scrub = $('scrub'), play = $('play'), btns = [...$('modes').children], openBtn = $('openHeart');
   const heart = createHeart(cv), ctx = tr.getContext('2d');
-  if (heart) heart.onrestore = () => draw();
+  if (heart) { heart.onrestore = () => draw(); heart.onready = () => { openBtn.hidden = mode !== HEART; kick(); }; }
   else { cv.remove(); document.documentElement.classList.add('no-gl'); }
 
-  let mode = 0, prev = 0, wipeT = -1, pos = .165, playing = !calm.matches, visible = true, raf = 0, last = 0, t = 0, openT = calm.matches ? 1 : 0;
+  let mode = HEART, prev = HEART, wipeT = -1, pos = .165, playing = !calm.matches, visible = true, raf = 0, last = 0, t = 0;
+  /* cut runs 0 (whole heart) to 1 (opened to four chambers); show counts the opening sequence and stops for good once a visitor takes over */
+  let cut = 0, open = false, spin = 0, drift = 0, held = false, show = calm.matches ? -1 : 0;
   let beats = 3, scale = Math.min(devicePixelRatio || 1, 1.6), slow = 0, frames = 0, W = 0, H = 0, layers = null, hemoMix = 0, laps = 0, yaw = 0, aim = 0;
   /* pos runs 0..1 across the whole trace; each beat is one cardiac cycle */
   const phase = () => (pos * beats) % 1;
@@ -1224,15 +1290,18 @@ const ECG = (p) => wave(p, .83, .026, .13) + wave(p, .972, .0085, -.10) + wave(p
     }
   }
   function draw() {
-    if (heart) heart.draw({ phase: phase(), beat: laps * beats + Math.floor(pos * beats), yaw, time: t, from: prev, to: mode, wipe: wipeT < 0 ? 1 : wipeT, open: 1 - Math.pow(1 - openT, 3), cy: 0.0, half: 1.07 });
+    if (heart) heart.draw({ phase: phase(), beat: laps * beats + Math.floor(pos * beats), yaw, spin: spin + yaw * .35, cut, time: t, from: prev, to: mode, wipe: wipeT < 0 ? 1 : wipeT });
     drawTrace();
   }
   function tick(now) {
     raf = 0;
     const dt = Math.min(now - last, 60); last = now;
-    const busy = playing || wipeT >= 0 || openT < 1 || Math.abs(hemoMix - (mode === 1 ? 1 : 0)) > .01;
+    const goal = open ? 1 : 0, busy = playing || wipeT >= 0 || cut !== goal || Math.abs(drift) > .01 || Math.abs(hemoMix - (mode === 1 ? 1 : 0)) > .01;
     if (playing) { pos += dt / (CYCLE_MS * 1.25 * beats); if (pos >= 1) { pos -= 1; laps++; } yaw += (aim - yaw) * Math.min(1, dt / 220); t += dt / 1000; scrub.value = Math.round(pos * 1000); }
-    if (openT < 1) openT = Math.min(1, openT + dt / 1500);
+    if (cut !== goal) cut = calm.matches ? goal : goal > cut ? Math.min(1, cut + dt / 3200) : Math.max(0, cut - dt / 2200);
+    if (!held) { spin += drift * dt / 1000; drift *= Math.exp(-dt / 420); }
+    /* once, on arrival: the whole heart, then opened, then the first scan */
+    if (show >= 0 && playing && heart && heart.ready) { show += dt / 1000; if (show > 4 && !open) setOpen(true); if (show > 12) { show = -1; pickMode(0); } }
     if (wipeT >= 0) { wipeT += dt / 850; if (wipeT >= 1) wipeT = -1; }
     hemoMix += ((mode === 1 ? 1 : 0) - hemoMix) * Math.min(1, dt / 160);
     draw();
@@ -1243,20 +1312,28 @@ const ECG = (p) => wave(p, .83, .026, .13) + wave(p, .972, .0085, -.10) + wave(p
   const kick = () => { if (!raf && visible) { last = performance.now(); raf = requestAnimationFrame(tick); } };
   const setPlay = (on) => { playing = on; play.textContent = on ? 'Pause' : 'Play'; kick(); };
 
-  btns.forEach((b, i) => b.addEventListener('click', () => {
+  const setOpen = (on) => { open = on; openBtn.textContent = on ? 'See outside' : 'See inside'; kick(); };
+  const pickMode = (i) => {
     if (i === mode) return;
-    prev = mode; mode = i; wipeT = calm.matches ? -1 : 0; if (calm.matches) hemoMix = i === 1 ? 1 : 0;
-    btns.forEach((o, k) => o.setAttribute('aria-pressed', k === i));
+    prev = mode; mode = i; openBtn.hidden = i !== HEART || !heart || !heart.ready; cv.classList.toggle('grab', i === HEART); wipeT = calm.matches ? -1 : 0; if (calm.matches) hemoMix = i === 1 ? 1 : 0;
+    btns.forEach((o) => o.setAttribute('aria-pressed', +o.dataset.m === i));
     $('modeSay').textContent = SAY[i];
     document.querySelector('.scan').style.backgroundImage = 'url(assets/v2/' + STILLS[i] + '.webp)';
-    cv.setAttribute('aria-label', 'Simulated beating heart, seen by ' + NAMES[i]);
+    cv.setAttribute('aria-label', i === HEART ? 'Simulated beating heart in 3D' : 'Simulated beating heart, seen by ' + NAMES[i]);
     kick();
-  }));
+  };
+  btns.forEach((b) => b.addEventListener('click', () => { show = -1; pickMode(+b.dataset.m); }));
+  openBtn.addEventListener('click', () => { show = -1; setOpen(!open); });
+  /* turn the heart by hand */
+  { let x = 0, at = 0;
+    cv.addEventListener('pointerdown', (e) => { if (mode !== HEART || e.button) return; show = -1; held = true; drift = 0; x = e.clientX; at = e.timeStamp; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener('pointermove', (e) => { if (!held) return; const d = (e.clientX - x) * -.0085, dt = Math.max(8, e.timeStamp - at); spin += d; drift = drift * .6 + d / dt * 1000 * .4; x = e.clientX; at = e.timeStamp; kick(); });
+    for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(n, () => { if (held && calm.matches) drift = 0; held = false; kick(); }); }
   /* the 3D views lean toward the mouse */
   document.querySelector('.hero').addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') aim = (e.clientX / innerWidth - .5) * .8; });
-  play.addEventListener('click', () => setPlay(!playing));
+  play.addEventListener('click', () => { show = -1; setPlay(!playing); });
   scrub.addEventListener('input', () => {
-    pos = Math.min(scrub.value / 1000, .9995); setPlay(false);
+    show = -1; pos = Math.min(scrub.value / 1000, .9995); setPlay(false);
     const p = phase(); scrub.setAttribute('aria-valuetext', Math.round(p * CYCLE_MS) + ' milliseconds, ' + (p > .02 && p < .38 ? 'systole' : 'diastole'));
   });
   new IntersectionObserver((e) => { visible = e[0].isIntersecting; if (visible) kick(); }).observe(document.querySelector('.hero'));
@@ -1438,37 +1515,46 @@ precision mediump float; in vec4 vC; out vec4 o; void main(){ float d=length(gl_
     const o = new IntersectionObserver((e) => { if (e[0].isIntersecting) { o.disconnect(); setTimeout(() => { if (!touched) to(1); }, 1500); } }, { threshold: .6 }); o.observe(svg); }
 })();
 
-/* ---------- the endpoints, drawn as a heart: one dot each, one shell per trial ---------- */
+/* ---------- the endpoints, drawn as a heart: one dot each, one band per trial from the apex up ---------- */
 (() => {
   const c = $('dots'), x = c.getContext('2d'), list = $('trials');
   const COUNT = [5300, 1800, 850, 650, 360, 300, 206, 200], N = COUNT.reduce((a, b) => a + b);
   const TINT = ['#7F9CCB', '#9DB4D6', '#C6D4EA', '#DCE6F5', '#8FA8D0', '#F4F7FC', '#B9CAE5', '#F4F7FC'];
-  /* signed "radius" of a point in the heart curve: 1 on the outline, 0 at the centre */
-  const E = []; for (let i = 0; i < 720; i++) { const a = i / 720 * 2 * Math.PI, X = 16 * Math.sin(a) ** 3, Y = 13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a); E.push([X / 17, (Y + 1.5) / 17]); }
-  const rim = new Float32Array(1440); { const pol = E.map(([a, b]) => [Math.atan2(b, a), Math.hypot(a, b)]).sort((p, q) => p[0] - q[0]); let j = 0; for (let i = 0; i < 1440; i++) { const a = -Math.PI + (i + .5) / 1440 * 2 * Math.PI; while (j < pol.length - 1 && pol[j][0] < a) j++; rim[i] = pol[j][1]; } }
-  const rad = (a, b) => Math.hypot(a, b) / rim[Math.min(1439, Math.floor((Math.atan2(b, a) + Math.PI) / (2 * Math.PI) * 1440))];
-  const grid = (g) => { const o = []; let r = 0; for (let b = -1.1; b < 1.1; b += g * .866, r++) for (let a = -1.1 + (r % 2) * g / 2; a < 1.1; a += g) { const q = rad(a, b); if (q < 1) o.push([a, b, q]); } return o; };
-  let lo = .01, hi = .06; for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2; grid(m).length >= N ? lo = m : hi = m; }
-  const pts = grid(lo).sort((p, q) => q[2] - p[2]).slice(0, N), gap = lo;
   let s = 7; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-  const from = pts.map(() => { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * 1.0; return [Math.cos(a) * r, Math.sin(a) * r, rnd() * .35]; });
-  let pick = -1, prog = calm.matches ? 1 : 0, raf = 0, last = 0, seen = calm.matches, beat = 9, left = 0;
-  const LUB = 1.05, thump = (t) => Math.exp(-(((t - .13) / .075) ** 2)) + .55 * Math.exp(-(((t - .40) / .085) ** 2));
+  /* per dot: place, outward normal, and how far a full squeeze carries it, all in units of the picture's half-height */
+  let dot = null, gap = .02; const from = new Float32Array(N * 3); for (let i = 0; i < N; i++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()); from[i * 3] = Math.cos(a) * r; from[i * 3 + 1] = Math.sin(a) * r; from[i * 3 + 2] = rnd() * .35; }
+  const real = (H) => { const p = H.mm(H.dP.a), o = new Float32Array(N * 9), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < N * 3; i++) { lo[i % 3] = Math.min(lo[i % 3], p[i]); hi[i % 3] = Math.max(hi[i % 3], p[i]); }
+    const m = lo.map((v, i) => (v + hi[i]) / 2), k = 2 / (hi[2] - lo[2]) * .97;
+    for (let i = 0; i < N; i++) { const q = [p[i * 3], p[i * 3 + 1], p[i * 3 + 2]], w = H.move(q, 1, 0), e = [(H.dN.a[i * 2] - 128) / 127, (H.dN.a[i * 2 + 1] - 128) / 127], z = 1 - Math.abs(e[0]) - Math.abs(e[1]), n = z < 0 ? [(1 - Math.abs(e[1])) * (e[0] < 0 ? -1 : 1), (1 - Math.abs(e[0])) * (e[1] < 0 ? -1 : 1), z] : [e[0], e[1], z], l = Math.hypot(...n); for (let j = 0; j < 3; j++) { o[i * 9 + j] = (q[j] - m[j]) * k; o[i * 9 + 3 + j] = n[j] / l; o[i * 9 + 6 + j] = (w[j] - q[j]) * k; } } gap = .0195; return o; };
+  /* without the heart file: the same dots on a plain heart outline */
+  const plain = () => { const o = new Float32Array(N * 9); for (let i = 0; i < N; i++) { let X, Y, a; do { X = rnd() * 2 - 1; Y = rnd() * 2 - 1; a = X * X * 1.25 + (Y * 1.05 - .12) ** 2 * 1.1 - .42; } while (a * a * a - X * X * 1.25 * (Y * 1.05 - .12) ** 3 > 0); o[i * 9] = X; o[i * 9 + 2] = Y; o[i * 9 + 4] = -1; } const k = Array.from({ length: N }, (_, i) => i).sort((p, q) => o[p * 9 + 2] - o[q * 9 + 2]), r = new Float32Array(N * 9); k.forEach((v, i) => r.set(o.subarray(v * 9, v * 9 + 9), i * 9)); return r; };
+  let pick = -1, prog = calm.matches ? 1 : 0, raf = 0, last = 0, beat = 9, left = 0, turn = 0, drag = 0, near = calm.matches;
+  const LUB = 1.05, thump = (t) => Math.exp(-(((t - .16) / .085) ** 2)) + .35 * Math.exp(-(((t - .46) / .09) ** 2));
   const draw = () => {
-    const w = c.width, h = c.height, k = Math.min(w, h * 1.02) * .485, cx = w / 2, cy = h * .5, r = gap * k * .36, on = beat < LUB, wave = new Float32Array(33); if (on) for (let i = 0; i < 33; i++) wave[i] = thump(beat - i / 32 * .16);
-    x.clearRect(0, 0, w, h); let i = 0;
-    COUNT.forEach((n, g) => {
-      x.fillStyle = pick < 0 ? TINT[g] : g === pick ? '#E63946' : '#27426F'; x.beginPath();
-      const r0 = g === pick ? r * 1.22 : r;
-      for (const end = i + n; i < end; i++) { const p = pts[i], f = from[i]; let e = Math.min(1, Math.max(0, (prog * 1.35 - f[2]))); e = 1 - (1 - e) ** 3; const v = on ? wave[Math.round(p[2] * 32)] : 0, s = k * (1 + .055 * v), rr = r0 * (1 + .30 * v), X = cx + (f[0] + (p[0] - f[0]) * e) * s, Y = cy - (f[1] + (p[1] - f[1]) * e) * s; x.moveTo(X + rr, Y); x.arc(X, Y, rr, 0, 6.2832); }
-      x.fill();
-    });
+    if (!dot) return; const w = c.width, h = c.height, k = Math.min(w, h) * .485, cx = w / 2, cy = h * .5, r = gap * k * .40, on = beat < LUB, wave = new Float32Array(33); if (on) for (let i = 0; i < 33; i++) wave[i] = thump(beat - i / 32 * .10);
+    const ang = .30 + turn - (1 - prog) ** 2 * 2.6, ca = Math.cos(ang), sa = Math.sin(ang);
+    x.clearRect(0, 0, w, h);
+    /* far side first, faint; then the side that faces the reader */
+    for (const face of [0, 1]) { let i = 0; COUNT.forEach((n, g) => {
+      x.fillStyle = pick < 0 ? TINT[g] : g === pick ? '#E63946' : '#27426F'; x.beginPath(); const r0 = g === pick ? r * 1.22 : r;
+      for (const end = i + n; i < end; i++) { const q = i * 9, toward = dot[q + 3] * sa - dot[q + 4] * ca; if ((toward > 0) !== (face === 1)) continue;
+        const v = on ? wave[i / N * 32 | 0] : 0, X3 = dot[q] + dot[q + 6] * v, Y3 = dot[q + 1] + dot[q + 7] * v, Z3 = dot[q + 2] + dot[q + 8] * v, f = i * 3; let e = Math.min(1, Math.max(0, prog * 1.35 - from[f + 2])); e = 1 - (1 - e) ** 3;
+        const px = X3 * ca + Y3 * sa, X = cx + (from[f] + (px - from[f]) * e) * k, Y = cy - (from[f + 1] + (Z3 - from[f + 1]) * e) * k, rr = r0 * (.62 + .50 * Math.abs(toward)) * (face ? 1 : .8); x.moveTo(X + rr, Y); x.arc(X, Y, rr, 0, 6.2832); }
+      x.globalAlpha = face ? 1 : .20; x.fill(); }); }
+    x.globalAlpha = 1;
   };
-  const step = (now) => { raf = 0; const dt = Math.min(now - last, 50); last = now; if (prog < 1) { prog = Math.min(1, prog + dt / 1700); if (prog === 1) { beat = 0; left = 2; } } else { beat += dt / 1000; if (beat >= LUB && left > 0) { beat = 0; left--; } } draw(); if (prog < 1 || beat < LUB) raf = requestAnimationFrame(step); };
-  const thud = () => { if (calm.matches || prog < 1) return; if (beat >= LUB) beat = 0; if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); } };
+  const step = (now) => { raf = 0; const dt = Math.min(now - last, 50); last = now; if (prog < 1) { prog = Math.min(1, prog + dt / 2300); if (prog === 1) { beat = 0; left = 2; } } else { beat += dt / 1000; if (beat >= LUB && left > 0) { beat = 0; left--; } } if (!held3 && drag) { turn += drag * dt / 1000; drag *= Math.exp(-dt / 420); if (Math.abs(drag) < .02) drag = 0; } draw(); if (prog < 1 || beat < LUB || drag) raf = requestAnimationFrame(step); };
+  const go = () => { if (!raf && dot && near) { last = performance.now(); raf = requestAnimationFrame(step); } };
+  const thud = () => { if (calm.matches || prog < 1) return; if (beat >= LUB) beat = 0; go(); };
   const size = () => { const b = c.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); c.width = b.width * d; c.height = b.height * d; draw(); };
+  let held3 = false, at = 0, x0 = 0;
+  c.addEventListener('pointerdown', (e) => { if (e.button || prog < 1) return; held3 = true; drag = 0; x0 = e.clientX; at = e.timeStamp; c.setPointerCapture(e.pointerId); });
+  c.addEventListener('pointermove', (e) => { if (!held3) return; const d = (e.clientX - x0) * .0085; turn += d; drag = calm.matches ? 0 : drag * .6 + d / Math.max(8, e.timeStamp - at) * 400; x0 = e.clientX; at = e.timeStamp; if (!raf) draw(); });
+  for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) c.addEventListener(n, () => { if (held3) { held3 = false; if (drag) go(); } });
+  const have = (d) => { dot = d; size(); if (!calm.matches) go(); };
+  (typeof DecompressionStream === 'undefined' ? Promise.reject() : loadHeart()).then((H) => have(real(H)), () => have(plain()));
   new ResizeObserver(size).observe(c);
-  if (!seen) { const o = new IntersectionObserver((e) => { if (e[0].isIntersecting) { o.disconnect(); last = performance.now(); raf = requestAnimationFrame(step); } }, { threshold: .35 }); o.observe(c); }
+  if (!near) { const o = new IntersectionObserver((e) => { if (e[0].isIntersecting) { o.disconnect(); near = true; go(); } }, { threshold: .35 }); o.observe(c); }
   const show = (i) => { if (i !== pick) { pick = i; if (i >= 0) thud(); if (!raf) draw(); } };
   let held = -1; const btns = [...list.querySelectorAll('button')];
   btns.forEach((b, i) => {
